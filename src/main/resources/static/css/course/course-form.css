@@ -1,0 +1,561 @@
+/* ==========================
+   COURSE FORM - Enhanced Card
+   Only form-card styling, keep other styles minimal
+===========================*/
+
+/* ==========================
+   LAYOUT
+===========================*/
+.max-w-3xl {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+/* ==========================
+   HEADER STYLING
+===========================*/
+.form-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.form-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.text-xl {
+    font-size: 1.25rem;
+}
+
+.font-semibold {
+    font-weight: 600;
+}
+
+/* ==========================
+   ENHANCED FORM CARD
+===========================*/
+.form-card {
+    position: relative;
+    border-radius: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(20px);
+    padding: 2.5rem;
+    box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    animation: fadeIn 0.4s ease;
+    overflow: hidden;
+}
+
+/* Animated gradient border */
+.form-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 1.5rem;
+    padding: 2px;
+    background: linear-gradient(135deg, #ff4f7d, #a855f7, #ff4f7d);
+    -webkit-mask: 
+        linear-gradient(#fff 0 0) content-box, 
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: 
+        linear-gradient(#fff 0 0) content-box, 
+        linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0.3;
+    animation: borderGlow 3s ease-in-out infinite;
+}
+
+@keyframes borderGlow {
+    0%, 100% {
+        opacity: 0.3;
+        filter: hue-rotate(0deg);
+    }
+    50% {
+        opacity: 0.6;
+        filter: hue-rotate(20deg);
+    }
+}
+
+/* Top accent line */
+.form-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ff4f7d, #ff2f5e, #a855f7, #ff4f7d);
+    background-size: 200% 100%;
+    animation: gradientShift 3s ease infinite;
+    border-radius: 1.5rem 1.5rem 0 0;
+}
+
+@keyframes gradientShift {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-card form {
+    position: relative;
+    z-index: 1;
+}
+
+/* ==========================
+   FORM GROUPS - Enhanced
+===========================*/
+.form-group {
+    margin-bottom: 1.75rem;
+    position: relative;
+    padding: 1.25rem;
+    background: rgba(30, 41, 59, 0.3);
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+}
+
+.form-group:hover {
+    background: rgba(30, 41, 59, 0.4);
+    border-color: rgba(255, 80, 120, 0.2);
+    transform: translateX(2px);
+}
+
+.form-group:focus-within {
+    background: rgba(30, 41, 59, 0.5);
+    border-color: rgba(255, 80, 120, 0.4);
+    box-shadow: 0 0 20px rgba(255, 80, 120, 0.1);
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+/* ==========================
+   LABELS - Enhanced
+===========================*/
+.form-label {
+    display: block;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.01em;
+    transition: all 0.3s ease;
+}
+
+.form-group:focus-within .form-label {
+    color: #fff;
+}
+
+/* ==========================
+   INPUTS - Enhanced
+===========================*/
+.form-input,
+.form-textarea,
+.form-select {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0.85rem;
+    font-size: 0.95rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: inherit;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+    color: #64748b;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+    outline: none;
+    border-color: rgba(255, 80, 120, 0.6);
+    background: rgba(15, 23, 42, 0.9);
+    box-shadow: 
+        0 0 0 3px rgba(255, 80, 120, 0.15),
+        0 0 20px rgba(255, 80, 120, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+}
+
+.form-input:hover,
+.form-textarea:hover,
+.form-select:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.7);
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 150px;
+}
+
+/* ==========================
+   TEXT HINTS
+===========================*/
+.text-hint {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+/* ==========================
+   FILE UPLOAD - Enhanced
+===========================*/
+input[type="file"] {
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    padding: 0.65rem 1.25rem;
+    background: linear-gradient(135deg, rgba(255, 80, 120, 0.2), rgba(168, 85, 247, 0.2));
+    border: 1px solid rgba(255, 80, 120, 0.3);
+    border-radius: 0.65rem;
+    color: #ff7aab;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-right: 1rem;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: linear-gradient(135deg, rgba(255, 80, 120, 0.3), rgba(168, 85, 247, 0.3));
+    border-color: rgba(255, 80, 120, 0.5);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* ==========================
+   IMAGE PREVIEW - Enhanced
+===========================*/
+#imagePreview {
+    margin-top: 1rem;
+}
+
+.image-preview-container {
+    background: linear-gradient(135deg, rgba(255, 80, 120, 0.08), rgba(168, 85, 247, 0.08));
+    border: 1px solid rgba(255, 80, 120, 0.25);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    animation: fadeIn 0.3s ease;
+}
+
+.image-preview-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.image-preview-img {
+    max-width: 100%;
+    height: auto;
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: 0.75rem;
+    display: block;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.image-preview-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.image-preview-name {
+    color: #e2e8f0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    word-break: break-all;
+}
+
+.image-preview-size {
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.image-remove-btn {
+    padding: 0.75rem 1.5rem;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 0.75rem;
+    color: #fca5a5;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+}
+
+.image-remove-btn::before {
+    content: '✕';
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.image-remove-btn:hover {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.image-remove-btn:active {
+    transform: translateY(0);
+}
+
+.image-error {
+    padding: 1rem;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 0.75rem;
+    color: #fca5a5;
+    font-size: 0.9rem;
+}
+
+.image-error strong {
+    color: #fff;
+    font-weight: 700;
+}
+
+/* ==========================
+   CHECKBOXES - Enhanced
+===========================*/
+.form-checkbox-group {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.form-group label[style*="display: flex"] {
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    background: rgba(15, 23, 42, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.85rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.form-group label[style*="display: flex"]::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #ff4f7d, #a855f7);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+}
+
+.form-group label[style*="display: flex"]:hover {
+    background: rgba(15, 23, 42, 0.6);
+    border-color: rgba(255, 80, 120, 0.3);
+    transform: translateX(4px);
+}
+
+.form-group label[style*="display: flex"]:hover::before {
+    transform: scaleY(1);
+}
+
+.form-group label[style*="display: flex"] input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #ff4f7d;
+    transition: transform 0.2s ease;
+}
+
+.form-group label[style*="display: flex"] input[type="checkbox"]:checked {
+    transform: scale(1.1);
+}
+
+.form-group label[style*="display: flex"] span {
+    color: #cbd5e1;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.form-group label[style*="display: flex"]:hover span {
+    color: #fff;
+}
+
+/* ==========================
+   FORM ERROR
+===========================*/
+.form-error {
+    color: #fca5a5;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(239, 68, 68, 0.1);
+    border-left: 3px solid #ef4444;
+    border-radius: 0.5rem;
+}
+
+/* ==========================
+   ALERTS
+===========================*/
+.alert {
+    padding: 1.25rem 1.5rem;
+    border-radius: 1rem;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+    position: relative;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-error {
+    background: rgba(255, 85, 85, 0.15);
+    border-left: 4px solid #ef4444;
+    color: #f87171;
+}
+
+.alert-error strong {
+    color: #fff;
+}
+
+/* ==========================
+   FORM ACTIONS
+===========================*/
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ==========================
+   BUTTONS - Enhanced
+===========================*/
+.btn {
+    border-radius: 0.75rem;
+    padding: 0.85rem 1.75rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #ff4f7d, #a855f7);
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 60, 120, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 60, 120, 0.4);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    backdrop-filter: blur(10px);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ==========================
+   RESPONSIVE
+===========================*/
+@media (max-width: 768px) {
+    .form-card {
+        padding: 1.5rem;
+    }
+
+    .form-group {
+        padding: 1rem;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}

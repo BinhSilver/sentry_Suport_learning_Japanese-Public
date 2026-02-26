@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{profile.title}">Your Profile - Sentry</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/common.css}" rel="stylesheet">
+    <link th:href="@{/css/profile.css}" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAV -->
+<div th:replace="~{Home/nav :: nav}"></div>
+
+<!-- Main Content -->
+<main class="max-w-5xl" style="padding-top: 2rem; padding-bottom: 2rem;">
+        <!-- Profile Header -->
+        <div class="profile-header-card">
+            <div class="profile-banner"></div>
+            <div class="profile-header-content">
+                <div style="display: flex; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap;">
+                    <div class="profile-avatar-large">
+                        <svg th:if="${user.avatar == null}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.75 20.1a8.25 8.25 0 0116.5 0 .9.9 0 01-.9.9H4.65a.9.9 0 01-.9-.9z" clip-rule="evenodd"/>
+                        </svg>
+                        <img th:if="${user.avatar != null}" th:src="${user.avatar}" alt="Avatar">
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <h1 th:text="${user.fullName}" style="font-size: 2rem; font-weight: 700; margin: 0 0 0.5rem 0; color: #ffffff;">User Name</h1>
+                        <p class="profile-email" th:text="${user.email}" style="color: #94a3b8; font-size: 1rem; margin: 0 0 1rem 0;">user@example.com</p>
+                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                            <a href="/profile/edit" class="btn btn-primary">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.25rem; height: 1.25rem;">
+                                    <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" />
+                                </svg>
+                                <span th:text="#{profile.editProfile}">Edit Profile</span>
+                            </a>
+                            <a href="/profile/password" class="btn btn-secondary">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.25rem; height: 1.25rem;">
+                                    <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
+                                </svg>
+                                <span th:text="#{profile.changePassword}">Change Password</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Information Card -->
+        <div class="info-card">
+            <div class="info-card-header">
+                <h2 th:text="#{profile.viewPersonalInfo}">Personal Information</h2>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label th:text="#{profileEdit.fullName}">Full Name</label>
+                    <p th:text="${user.fullName}">User Name</p>
+                </div>
+                <div class="info-item">
+                    <label th:text="#{profileEdit.email}">Email</label>
+                    <p th:text="${user.email}">user@example.com</p>
+                </div>
+                <div class="info-item">
+                    <label th:text="#{profileEdit.phoneNumber}">Phone Number</label>
+                    <p th:if="${user.phoneNumber != null}" th:text="${user.phoneNumber}">Not provided</p>
+                    <p th:if="${user.phoneNumber == null}" th:text="#{profile.info.phoneNotProvided}">Not provided</p>
+                </div>
+                <div class="info-item">
+                    <label th:text="#{profileEdit.gender}">Gender</label>
+                    <p th:if="${user.gender != null}" th:text="${user.gender}">Not specified</p>
+                    <p th:if="${user.gender == null}" th:text="#{profile.info.notSpecified}">Not specified</p>
+                </div>
+                <!-- Role Badge -->
+                <div class="info-item">
+                    <label th:text="#{profile.role}">Vai trò</label>
+                    <p>
+                        <span class="badge badge-teacher" sec:authorize="hasRole('TEACHER')" th:text="#{profile.role.teacher}">Giáo viên</span>
+                        <span sec:authorize="!hasRole('TEACHER')" style="color: #60a5fa;" th:text="#{profile.role.student}">Học viên</span>
+                    </p>
+                </div>
+                
+                <!-- Teacher Application Status -->
+                <div class="info-item" th:if="${teacherApplication != null}">
+                    <label th:text="#{profile.teacher.application.status}">Trạng thái đơn giáo viên</label>
+                    <p>
+                        <span th:if="${teacherApplication.status.name() == 'PENDING'}" 
+                              class="badge" 
+                              style="background-color: #fbbf24; color: #78350f; padding: 0.25rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem;"
+                              th:text="#{profile.teacher.application.pending}">
+                            Đang chờ duyệt
+                        </span>
+                        <span th:if="${teacherApplication.status.name() == 'APPROVED'}" 
+                              class="badge" 
+                              style="background-color: #10b981; color: #064e3b; padding: 0.25rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem;"
+                              th:text="#{profile.teacher.application.approved}">
+                            Đã được duyệt
+                        </span>
+                        <span th:if="${teacherApplication.status.name() == 'REJECTED'}" 
+                              class="badge" 
+                              style="background-color: #ef4444; color: #7f1d1d; padding: 0.25rem 0.75rem; border-radius: 0.375rem; font-size: 0.875rem;"
+                              th:text="#{profile.teacher.application.rejected}">
+                            Đã bị từ chối
+                        </span>
+                    </p>
+                    <p th:if="${teacherApplication.status.name() == 'REJECTED' && teacherApplication.rejectionReason != null}" 
+                       style="margin-top: 0.5rem; color: #dc2626; font-size: 0.875rem;">
+                        <strong th:text="#{profile.teacher.application.reason} + ':'">Lý do:</strong> <span th:text="${teacherApplication.rejectionReason}"></span>
+                    </p>
+                    <a th:if="${teacherApplication.status.name() == 'REJECTED'}" 
+                       href="/profile/edit" 
+                       style="margin-top: 0.5rem; display: inline-block; color: #3b82f6; text-decoration: underline; font-size: 0.875rem;"
+                       th:text="#{profile.teacher.application.resubmit}">
+                        Nộp lại đơn
+                    </a>
+                </div>
+                
+                <!-- Japanese Level (For All Users) -->
+                <div class="info-item">
+                    <label>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                            <path d="M10.75 10.818v2.614A3.13 3.13 0 0011.888 13c.482-.315.612-.648.612-.875 0-.227-.13-.56-.612-.875a3.13 3.13 0 00-1.138-.432zM8.33 8.62c.053.055.115.11.184.164.208.16.46.284.736.363V6.603a2.45 2.45 0 00-.35.13c-.14.065-.27.143-.386.233-.377.292-.514.627-.514.909 0 .184.058.39.202.592.037.051.08.102.128.152z" />
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-6a.75.75 0 01.75.75v.316a3.78 3.78 0 011.653.713c.426.33.744.74.925 1.2a.75.75 0 01-1.395.55 1.35 1.35 0 00-.447-.563 2.187 2.187 0 00-.736-.363V9.3c.698.093 1.383.32 1.959.696.787.514 1.29 1.27 1.29 2.13 0 .86-.504 1.616-1.29 2.13-.576.377-1.261.603-1.96.696v.299a.75.75 0 11-1.5 0v-.3c-.697-.092-1.382-.318-1.958-.695-.482-.315-.857-.717-1.078-1.188a.75.75 0 111.359-.636c.08.173.245.376.54.569.313.205.706.353 1.138.432v-2.748a3.782 3.782 0 01-1.653-.713C6.9 9.433 6.5 8.681 6.5 7.875c0-.805.4-1.558 1.097-2.096a3.78 3.78 0 011.653-.713V4.75A.75.75 0 0110 4z" clip-rule="evenodd" />
+                        </svg>
+                        <span th:text="#{profile.japaneseLevel}">Japanese Level</span>
+                    </label>
+                    <p>
+                        <span th:if="${user.japaneseLevel == 'Newbie'}" style="color: #fbbf24;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                                <path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z" clip-rule="evenodd" />
+                            </svg>
+                            <span th:text="#{profile.japaneseLevel.newbie}">Newbie (Beginner)</span>
+                        </span>
+                        <span th:if="${user.japaneseLevel != 'Newbie' && user.japaneseLevel != null}" style="color: #4ade80;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                            </svg>
+                            <span th:text="${user.japaneseLevel}"></span>
+                        </span>
+                        <span th:if="${user.japaneseLevel == null}" style="color: #94a3b8;" th:text="#{profile.info.notUpdated}">Not updated</span>
+                    </p>
+                </div>
+                
+                <!-- Premium Expiration (For Students Only) -->
+                <div class="info-item" sec:authorize="!hasAnyRole('TEACHER', 'ADMIN')">
+                    <label>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
+                        </svg>
+                        <span th:text="#{profile.premiumExpiration}">Premium Expiration</span>
+                    </label>
+                    <p>
+                        <span th:if="${user.premiumExpiredAt != null && user.premiumExpiredAt.isAfter(T(java.time.LocalDateTime).now())}" style="color: #4ade80;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                            </svg>
+                            <span th:text="${#temporals.format(user.premiumExpiredAt, 'dd/MM/yyyy HH:mm')}"></span>
+                        </span>
+                        <span th:if="${user.premiumExpiredAt == null || user.premiumExpiredAt.isBefore(T(java.time.LocalDateTime).now())}" style="color: #f87171;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+                            </svg>
+                            <span th:if="${user.premiumExpiredAt == null}" th:text="#{profile.premiumNotAvailable}">No Premium</span>
+                            <span th:if="${user.premiumExpiredAt != null && user.premiumExpiredAt.isBefore(T(java.time.LocalDateTime).now())}">
+                                <span th:text="#{profile.premiumExpired(${#temporals.format(user.premiumExpiredAt, 'dd/MM/yyyy HH:mm')})}">Expired: {0}</span>
+                            </span>
+                        </span>
+                    </p>
+                </div>
+                
+                <!-- Certificate for Teachers -->
+                <div class="info-item" sec:authorize="hasRole('TEACHER')" style="grid-column: 1 / -1;">
+                    <label>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                            <path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z" clip-rule="evenodd" />
+                        </svg>
+                        <span th:text="#{profile.certificate.teaching}">Teaching Certificate</span>
+                    </label>
+                    <div th:if="${teacher != null && teacher.certificate != null}">
+                        <a th:href="${teacher.certificate}" target="_blank" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; font-size: 0.875rem; margin-top: 0.5rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.25rem; height: 1.25rem;">
+                                <path fill-rule="evenodd" d="M4.5 2A1.5 1.5 0 003 3.5v13A1.5 1.5 0 004.5 18h11a1.5 1.5 0 001.5-1.5V7.621a1.5 1.5 0 00-.44-1.06l-4.12-4.122A1.5 1.5 0 0011.378 2H4.5zm2.25 8.5a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5zm0 3a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5z" clip-rule="evenodd" />
+                            </svg>
+                            <span th:text="#{profile.certificate.viewPdf}">View Certificate (PDF)</span>
+                        </a>
+                        <p style="margin-top: 0.5rem; font-size: 0.875rem; color: #4ade80;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                            </svg>
+                            <span th:text="#{profile.certificate.verified}">Certificate Verified</span>
+                        </p>
+                    </div>
+                    <p th:if="${teacher == null || teacher.certificate == null}" style="color: #94a3b8; margin-top: 0.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                        </svg>
+                        <span th:text="#{profile.info.notUpdated}">Not updated</span> <span th:text="#{profile.info.certificate}">Certificate</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enrolled Courses Section -->
+        <div class="enrolled-courses-section" th:if="${enrolledCourses != null && !enrolledCourses.isEmpty()}">
+            <div class="section-header" style="padding-top: 30px;">
+                <div class="section-header-content">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.75rem; height: 1.75rem; color: #60a5fa;">
+                        <path d="M10.75 16.82A7.462 7.462 0 0115 15.5c.71 0 1.396.098 2.046.282A.75.75 0 0018 15.06v-11a.75.75 0 00-.546-.721A9.006 9.006 0 0015 3a8.963 8.963 0 00-4.25 1.065V16.82zM9.25 4.065A8.963 8.963 0 005 3c-.85 0-1.673.118-2.454.339A.75.75 0 002 4.06v11a.75.75 0 00.954.721A7.506 7.506 0 015 15.5c1.579 0 3.042.487 4.25 1.32V4.065z" />
+                    </svg>
+                    <div>
+                        <h2 th:text="#{profile.enrolledCourses.title}">Khóa học đã đăng ký</h2>
+                        <p th:text="#{profile.enrolledCourses.subtitle(${enrolledCourses.size()})}">Bạn đang theo học <span th:text="${enrolledCourses.size()}"></span> khóa học</p>
+                    </div>
+                </div>
+                <div class="course-filter-tabs">
+                    <button class="filter-tab active" data-filter="all" th:text="#{profile.courses.filter.all}">Tất cả</button>
+                    <button class="filter-tab" data-filter="learning" th:text="#{profile.courses.filter.learning}">Đang học</button>
+                    <button class="filter-tab" data-filter="completed" th:text="#{profile.courses.filter.completed}">Đã hoàn thành</button>
+                </div>
+            </div>
+            
+            <div class="courses-grid">
+                <div th:each="course : ${enrolledCourses}" 
+                     class="course-card" 
+                     th:classappend="${course.completed} ? 'completed' : 'learning'"
+                     th:data-status="${course.completed} ? 'completed' : 'learning'">
+                    <div class="course-thumbnail">
+                        <img th:if="${course.imageUrl != null}" th:src="${course.imageUrl}" th:alt="${course.title}">
+                        <div th:if="${course.imageUrl == null}" class="course-thumbnail-placeholder">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M10.75 16.82A7.462 7.462 0 0115 15.5c.71 0 1.396.098 2.046.282A.75.75 0 0018 15.06v-11a.75.75 0 00-.546-.721A9.006 9.006 0 0015 3a8.963 8.963 0 00-4.25 1.065V16.82zM9.25 4.065A8.963 8.963 0 005 3c-.85 0-1.673.118-2.454.339A.75.75 0 002 4.06v11a.75.75 0 00.954.721A7.506 7.506 0 015 15.5c1.579 0 3.042.487 4.25 1.32V4.065z" />
+                            </svg>
+                        </div>
+                        <div class="course-badge" th:if="${course.completed}">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                            </svg>
+                            <span th:text="#{profile.course.completed}">Hoàn thành</span>
+                        </div>
+                    </div>
+                    
+                    <div class="course-content">
+                        <h3 class="course-title" th:text="${course.title}">Course Title</h3>
+                        <p class="course-description" th:text="${course.description}">Course description</p>
+                        
+                        <div class="course-teacher">
+                            <div class="teacher-avatar">
+                                <img th:if="${course.teacherAvatar != null}" th:src="${course.teacherAvatar}" th:alt="${course.teacherName}">
+                                <svg th:if="${course.teacherAvatar == null}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M10 8a3 3 0 100-6 3 3 0 000 6zM3.465 14.493a1.23 1.23 0 00.41 1.412A9.957 9.957 0 0010 18c2.31 0 4.438-.784 6.131-2.1.43-.333.604-.903.408-1.41a7.002 7.002 0 00-13.074.003z" />
+                                </svg>
+                            </div>
+                            <span th:text="${course.teacherName}">Teacher Name</span>
+                        </div>
+                        
+                        <div class="course-progress">
+                            <div class="progress-info">
+                                <span class="progress-label" th:text="#{profile.course.progress}">Tiến độ</span>
+                                <span class="progress-percent" th:text="${course.completionPercent} + '%'">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" th:style="'width: ' + ${course.completionPercent} + '%'"></div>
+                            </div>
+                            <div class="progress-lessons">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                                </svg>
+                                <span th:text="${course.completedLessons} + '/' + ${course.totalLessons} + ' ' + #{profile.course.lessons}">0/10 bài học</span>
+                            </div>
+                        </div>
+                        
+                        <a th:href="@{/courses/detail/{id}(id=${course.courseId})}" class="btn btn-primary btn-continue">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M2 10a8 8 0 1116 0 8 8 0 01-16 0zm6.39-2.908a.75.75 0 01.766.027l3.5 2.25a.75.75 0 010 1.262l-3.5 2.25A.75.75 0 018 12.25v-4.5a.75.75 0 01.39-.658z" clip-rule="evenodd" />
+                            </svg>
+                            <span th:text="${course.completed} ? #{profile.course.review} : #{profile.course.continue}">Tiếp tục học</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Empty State -->
+        <div class="empty-state" th:if="${enrolledCourses == null || enrolledCourses.isEmpty()}">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+            <h3 th:text="#{profile.courses.empty.title}">Chưa có khóa học nào</h3>
+            <p th:text="#{profile.courses.empty.description}">Bạn chưa đăng ký khóa học nào. Hãy khám phá và đăng ký khóa học phù hợp với bạn!</p>
+            <a href="/courses" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10.75 16.82A7.462 7.462 0 0115 15.5c.71 0 1.396.098 2.046.282A.75.75 0 0018 15.06v-11a.75.75 0 00-.546-.721A9.006 9.006 0 0015 3a8.963 8.963 0 00-4.25 1.065V16.82zM9.25 4.065A8.963 8.963 0 005 3c-.85 0-1.673.118-2.454.339A.75.75 0 002 4.06v11a.75.75 0 00.954.721A7.506 7.506 0 015 15.5c1.579 0 3.042.487 4.25 1.32V4.065z" />
+                </svg>
+                <span th:text="#{profile.courses.empty.browse}">Khám phá khóa học</span>
+            </a>
+        </div>
+
+    </main>
+
+<!-- Footer -->
+<div th:replace="~{Home/footer :: footer}"></div>
+
+<script th:src="@{/js/nav.js}"></script>
+<script>
+// Course filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const courseCards = document.querySelectorAll('.course-card');
+    
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            const filter = this.getAttribute('data-filter');
+            
+            // Update active tab
+            filterTabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Filter courses
+            courseCards.forEach(card => {
+                const status = card.getAttribute('data-status');
+                if (filter === 'all' || filter === status) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+
+</body>
+</html>

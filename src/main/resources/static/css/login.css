@@ -1,0 +1,771 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+    text-decoration: none;
+    list-style: none;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 20% -10%, rgba(225, 29, 72, 0.12), transparent 60%),
+      linear-gradient(to bottom, #0f172a 0%, #020617 100%);
+    color: #e2e8f0;
+    position: relative;
+    overflow: auto;
+}
+
+
+
+.container {
+    position: relative;
+    width: 1000px;
+    min-height: 700px;
+    height: auto;
+    max-height: 90vh;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(24px);
+    margin: 20px;
+    border-radius: 30px;
+    box-shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+}
+
+.container h1 {
+    font-size: 36px;
+    margin: -10px 0;
+}
+
+.container p {
+    font-size: 14.5px;
+    margin: 15px 0;
+}
+
+form {
+    width: 100%;
+}
+
+.form-box h1 {
+    color: #ffffff;
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 32px;
+}
+.form-box {
+    position: absolute;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: flex-start;
+    color: #e2e8f0;
+    text-align: center;
+    padding: 30px 40px;
+    z-index: 1;
+    transition:
+            0.6s ease-in-out 1.2s,
+            visibility 0s 1s;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.form-box form {
+    width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Scrollbar cho form-box */
+.form-box::-webkit-scrollbar {
+    width: 6px;
+}
+
+.form-box::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.form-box::-webkit-scrollbar-thumb {
+    background: #e94f64;
+    border-radius: 10px;
+}
+
+.form-box::-webkit-scrollbar-thumb:hover {
+    background: #d43e55;
+}
+
+.container.active .form-box {
+    right: 50%;
+}
+
+.form-box.register {
+    visibility: hidden;
+}
+.container.active .form-box.register {
+    visibility: visible;
+}
+
+.input-box {
+    position: relative;
+    margin: 15px 0;
+}
+
+/* Giảm margin cho các input-box trong form đăng ký */
+.form-box.register .input-box {
+    margin: 12px 0;
+}
+
+.input-box input {
+    width: 100%;
+    padding: 13px 50px 13px 20px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    outline: none;
+    font-size: 16px;
+    color: #e2e8f0;
+    font-weight: 500;
+}
+
+.input-box input::placeholder { color: #94a3b8; font-weight: 400; }
+.input-box input:focus { border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.25); }
+
+/* Khi input được focus, icon cũng sáng lên */
+.input-box:focus-within i {
+    color: #e2e8f0;
+}
+
+/* ICON CHUNG CHO INPUT */
+.input-box i {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+/* Toggle Password Button */
+.input-box.password-wrapper {
+    position: relative;
+}
+
+.input-box.password-wrapper input[type="password"],
+.input-box.password-wrapper input[type="text"] {
+    padding-right: 50px;
+    padding-left: 50px;
+}
+
+/* Icon lock ở bên trái cho password input */
+.input-box.password-wrapper > i:not(.toggle-password i) {
+    left: 20px;
+    right: auto;
+}
+
+/* Toggle button ở bên phải */
+.input-box .toggle-password {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    z-index: 10;
+    outline: none;
+}
+
+.input-box .toggle-password:hover {
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.input-box .toggle-password:active {
+    transform: translateY(-50%) scale(0.95);
+}
+
+.input-box .toggle-password i {
+    font-size: 1.2rem;
+    pointer-events: none;
+    position: static;
+    transform: none;
+}
+
+/* Password Options Row (Show Password + Forgot Password) */
+.password-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: -5px 0 15px 0;
+    width: 100%;
+    gap: 10px;
+}
+
+/* Show Password Checkbox */
+.show-password-checkbox {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.show-password-checkbox label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    color: #94a3b8;
+    user-select: none;
+    transition: color 0.2s ease;
+}
+
+.show-password-checkbox label:hover {
+    color: #e2e8f0;
+}
+
+.show-password-checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    cursor: pointer;
+    accent-color: #e11d48;
+    border-radius: 4px;
+}
+
+.show-password-checkbox input[type="checkbox"]:checked {
+    background-color: #e11d48;
+    border-color: #e11d48;
+}
+
+.show-password-checkbox span {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+
+.forgot-link {
+    margin: 0;
+    flex-shrink: 0;
+}
+.forgot-link a {
+    font-size: 14.5px;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.btn {
+    width: 100%;
+    height: 48px;
+    background: linear-gradient(135deg, #e11d48, #be123c);
+    border-radius: 12px;
+    box-shadow: 0 10px 20px rgba(225, 29, 72, 0.35);
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #fff;
+    font-weight: 600;
+    margin-top: 10px;
+    transition: all .3s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(225, 29, 72, 0.45); }
+
+/* Giảm margin cho button trong form đăng ký */
+.form-box.register .btn {
+    margin-top: 15px;
+}
+
+.social-icons {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+.social-icons a {
+    display: inline-flex;
+    padding: 10px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    font-size: 24px;
+    color: #c78d56;
+    margin: 0 8px;
+}
+
+/* Giảm margin cho social icons trong form đăng ký */
+.form-box.register .social-icons {
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+.toggle-box {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.toggle-box::before {
+    content: "";
+    position: absolute;
+    left: -250%;
+    width: 300%;
+    height: 100%;
+    background:
+      radial-gradient(ellipse at top left, rgba(225, 29, 72, 0.25), transparent 60%),
+      radial-gradient(ellipse at bottom right, rgba(225, 29, 72, 0.12), transparent 60%);
+    border-radius: 0; /* nền sau Yeti không còn bo cong */
+    z-index: 2;
+    transition: 1.8s ease-in-out;
+}
+
+.container.active .toggle-box::before {
+    left: 50%;
+}
+
+.toggle-panel {
+    position: absolute;
+    width: 50%;
+    height: 100%;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    z-index: 2;
+    transition: 0.5s ease-in-out;
+    padding: 40px;
+    padding-top: 80px;
+    text-align: center;
+}
+
+.toggle-panel.toggle-left {
+    left: 0;
+    transition-delay: 1.2s;
+}
+.container.active .toggle-panel.toggle-left {
+    left: -50%;
+    transition-delay: 0.6s;
+}
+
+.toggle-panel.toggle-right {
+    right: -50%;
+    transition-delay: 0.6s;
+}
+.container.active .toggle-panel.toggle-right {
+    right: 0;
+    transition-delay: 1.2s;
+}
+
+/* Căn giữa tiêu đề trong toggle panel */
+.toggle-panel h1 {
+    font-size: 42px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+/* Căn giữa đoạn văn bản - đẩy xuống dưới */
+.toggle-panel p { font-size: 16px; margin-top: auto; margin-bottom: 20px; line-height: 1.6; color: #94a3b8; }
+
+/* Nút đăng ký/đăng nhập trong toggle panel */
+.toggle-panel .btn {
+    width: 180px;
+    height: 48px;
+    background: transparent;
+    border: 2px solid #fff;
+    box-shadow: none;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    transition: all 0.3s ease;
+    margin-bottom: 80px;
+}
+
+.toggle-panel .btn:hover {
+    background: #fff;
+    color: #e94f64;
+    transform: scale(1.05);
+}
+
+.box-box {
+    display: flex;
+    justify-content: space-between;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+.checkbox-group input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    background-color: #fff;
+    transition: all 0.3s ease-in-out;
+}
+
+.checkbox-group input[type="checkbox"]:checked::after {
+    content: "✓";
+    font-size: 18px;
+    font-weight: 800;
+    color: #7494ec;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.checkbox-group label {
+    cursor: pointer;
+}
+.checkbox-group label:hover {
+    color: #7494ec;
+}
+
+.checkbox-group {
+    margin: -15px 0 15px;
+}
+/* change pass */
+.form-box.change-password {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    width: 420px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+    backdrop-filter: blur(20px);
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 25px 40px -10px rgba(0,0,0,.65);
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+/* Khi active-change được thêm vào container */
+.container.active-change .form-box.change-password {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1); /* Phóng to mượt mà */
+}
+
+/* Làm mờ phần nền khi hiển thị form */
+.container.active-change::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 5;
+    opacity: 0;
+    animation: fadeIn 0.5s forwards;
+}
+
+/* Hiệu ứng fade-out khi đóng form */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+/*add*/
+body { background: unset; }
+
+body::before {
+    background: url("https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 870w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 1170w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 1470w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 1740w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=1770&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 1770w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 2070w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=2340&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 2340w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=2370&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 2370w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 2670w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 2940w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=2970&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 2970w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=3270&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 3270w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=3540&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 3540w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=3570&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 3570w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=3870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 3870w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=4140&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 4140w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=4170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 4170w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=4470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 4470w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=4740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 4740w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=4770&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 4770w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=5070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 5070w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=5340&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 5340w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=5370&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 5370w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=5670&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 5670w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=5940&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 5940w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=5970&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 5970w, https://images.unsplash.com/photo-1596367407372-96cb88503db6?q=80&w=6000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D 6000w") no-repeat center center/cover;
+    filter: blur(10px);
+}
+
+.container { background: rgba(255,255,255,.05); }
+
+.form-box h1,
+.form-box { color: #e2e8f0; }
+
+.input-box input { background: rgba(255,255,255,.07); color:#e2e8f0; }
+
+.input-box input::placeholder {
+    color: #999;
+}
+
+.btn { background: linear-gradient(135deg,#e11d48,#be123c); color:#fff; }
+
+.btn:hover {
+    background: #d43e55;
+}
+
+.social-icons a {
+    border: 2px solid #e0e0e0;
+    color: #e94f64;
+}
+
+/* toggle-box::before gradient đã được set ở trên */
+
+.toggle-panel .btn {
+    border: 2px solid #fff;
+    background: transparent;
+    color: #fff;
+}
+
+.checkbox-group input[type="checkbox"]:checked::after {
+    color: #e94f64;
+}
+
+.checkbox-group label:hover {
+    color: #e94f64;
+}
+
+.form-box.change-password {
+    background: #fff;
+}
+/*role*/
+/* Giống input trước đó */
+.input-box {
+    margin-bottom: 15px;
+    position: relative;
+}
+
+.custom-select-box select {
+    width: 100%;
+    padding: 13px 40px 13px 20px;
+    font-size: 16px;
+    color: #333;
+    background: #eee;
+    border: none;
+    border-radius: 8px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    font-family: inherit;
+    outline: none;
+}
+
+/* Icon hoặc dấu mũi tên nếu bạn muốn */
+.custom-select-box {
+    position: relative;
+}
+
+.custom-select-box::after {
+    content: '\25BC'; /* mũi tên ▼ */
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #e74c3c;
+    font-size: 14px;
+}
+
+/* Style cho file input - Dark theme friendly */
+.file-upload-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.file-input {
+    position: absolute;
+    width: 0.1px;
+    height: 0.1px;
+    opacity: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.file-input-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+.file-input-label:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(233, 79, 100, 0.5);
+    color: #ffffff;
+}
+
+.file-input-label i {
+    font-size: 1.25rem;
+    color: #e94f64;
+}
+
+.file-name-display {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 12px 16px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    margin-top: 0;
+    color: #1f2937;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.file-name-display i {
+    font-size: 1.25rem;
+    color: #e94f64;
+    flex-shrink: 0;
+}
+
+.file-name-text {
+    flex: 1;
+    color: #1f2937 !important;
+    font-size: 14px;
+    font-weight: 500;
+    word-break: break-all;
+    text-align: left;
+}
+
+.file-remove-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 50%;
+    color: #ef4444;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.file-remove-btn:hover {
+    background: rgba(239, 68, 68, 0.3);
+    border-color: rgba(239, 68, 68, 0.5);
+    transform: scale(1.1);
+}
+
+.file-remove-btn i {
+    font-size: 1rem;
+    color: #ef4444;
+}
+
+.file-upload-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 8px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.file-upload-hint i {
+    font-size: 14px;
+    color: #60a5fa;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Legacy support for old file input style */
+input[type="file"]:not(.file-input) {
+    cursor: pointer;
+    font-size: 14px;
+    color: #1f2937;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+input[type="file"]:not(.file-input)::-webkit-file-upload-button {
+    background: #e94f64;
+    color: #fff;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+    font-weight: 500;
+}
+
+input[type="file"]:not(.file-input)::-webkit-file-upload-button:hover {
+    background: #d43e55;
+}
+
+/* Style cho label trong form */
+.input-box label {
+    font-weight: 500;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.input-box small {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* Giảm padding cho form đăng ký */
+.form-box.register {
+    padding: 25px 40px;
+}
+
+.form-box.register form {
+    padding-bottom: 10px;
+}

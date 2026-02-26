@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="#{app.title} + ' — Admin Statistics'">Admin Statistics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/indexstyle.css}">
+    <link rel="stylesheet" th:href="@{/css/admindashboard.css}">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/adminnav.css}" rel="stylesheet" />
+    <style>
+        /* Chart container with dark theme - Giới hạn chiều cao */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            backdrop-filter: blur(8px);
+            margin-bottom: 2rem;
+            height: 450px; /* Giảm từ 500px xuống 450px */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-container canvas {
+            height: 320px !important; /* Giảm từ 400px xuống 320px */
+            width: 100% !important;
+            flex: 1;
+        }
+
+        .chart-title {
+            color: #e2e8f0;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Form controls styling */
+        select {
+            background-color: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            color: #e2e8f0;
+        }
+
+        select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.5);
+            border-color: rgba(244, 63, 94, 0.5);
+        }
+
+        /* Text color for dark theme */
+        .text-dark {
+            color: #e2e8f0;
+        }
+
+        /* Responsive chart heights */
+        @media (max-width: 1024px) {
+            .chart-container {
+                height: 400px;
+            }
+
+            .chart-container canvas {
+                height: 280px !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 350px;
+                padding: 1rem;
+            }
+
+            .chart-container canvas {
+                height: 240px !important;
+            }
+
+            .chart-title {
+                font-size: 1rem;
+                margin-bottom: 0.5rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .chart-container {
+                height: 320px;
+                padding: 0.75rem;
+            }
+
+            .chart-container canvas {
+                height: 220px !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900">
+    <!-- Include admin navigation -->
+    <div th:replace="Admin/navofadmin.html :: nav"></div>
+
+    <div class="container mx-auto p-6">
+        <h2 class="text-2xl font-bold mb-6 bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">Thống kê người dùng</h2>
+
+        <div class="stats-grid">
+            <div class="chart-container">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="chart-title">Đăng ký theo thời kỳ</h2>
+                    <select id="timePeriod">
+                        <option value="month" selected>Tháng</option>
+                        <option value="year">Năm</option>
+                    </select>
+                </div>
+                <canvas id="registrationChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title text-center">Phân bố vai trò người dùng</h2>
+                <canvas id="userRoleChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        Chart.register(ChartDataLabels);
+
+        const registrationCtx = document.getElementById('registrationChart').getContext('2d');
+        const registrationChart = new Chart(registrationCtx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Người dùng',
+                    data: [],
+                    backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#e2e8f0'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Số lượng đăng ký',
+                            color: '#e2e8f0',
+                            font: {
+                                size: 12
+                            }
+                        },
+                        ticks: {
+                            color: '#e2e8f0',
+                            font: {
+                                size: 11
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Thời kỳ',
+                            color: '#e2e8f0',
+                            font: {
+                                size: 12
+                            }
+                        },
+                        ticks: {
+                            color: '#e2e8f0',
+                            font: {
+                                size: 11
+                            },
+                            maxRotation: 45
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                },
+                layout: {
+                    padding: {
+                        top: 10,
+                        bottom: 10
+                    }
+                }
+            }
+        });
+
+        async function fetchChartData(period) {
+            const validPeriod = period || 'month';
+            const url = '/admin-api/userstats?period=' + validPeriod + '&t=' + Date.now();
+
+            // Get JWT token from cookie
+            const token = getCookie('JWT_TOKEN');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) {
+                headers['Authorization'] = 'Bearer ' + token;
+            }
+
+            try {
+                console.log('Đang lấy dữ liệu thống kê người dùng cho thời kỳ:', validPeriod);
+                const response = await fetch(url, {
+                    cache: 'no-store',
+                    headers: headers
+                });
+                if (!response.ok) {
+                    throw new Error(`Lỗi API: ${response.status} ${response.statusText}`);
+                }
+                const data = await response.json();
+                console.log('Dữ liệu thống kê người dùng thô:', data);
+
+                if (!Array.isArray(data)) {
+                    throw new Error('Dữ liệu thống kê người dùng không phải là mảng');
+                }
+
+                const labels = data.map(item => item.period || 'Không xác định');
+                const counts = data.map(item => item.count >= 0 ? item.count : 0);
+                console.log('Nhãn biểu đồ đăng ký:', labels);
+                console.log('Số liệu biểu đồ đăng ký:', counts);
+
+                registrationChart.data.labels = labels;
+                registrationChart.data.datasets[0].data = counts;
+                registrationChart.update();
+                console.log('Biểu đồ đăng ký đã được cập nhật');
+            } catch (error) {
+                console.error('Lỗi khi lấy dữ liệu thống kê người dùng:', error.message);
+                alert('Không thể tải dữ liệu biểu đồ đăng ký. Vui lòng kiểm tra console.');
+                registrationChart.data.labels = ['Lỗi'];
+                registrationChart.data.datasets[0].data = [0];
+                registrationChart.update();
+            }
+        }
+
+        const roleCtx = document.getElementById('userRoleChart').getContext('2d');
+        const userRoleChart = new Chart(roleCtx, {
+            type: 'pie',
+            data: {
+                labels: [],
+                datasets: [{
+                    data: [],
+                    customData: [],
+                    backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444'],
+                    borderColor: '#1f2937',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        top: 10,
+                        bottom: 10
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#e2e8f0',
+                            padding: 15,
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                console.log('Tooltip context:', {
+                                    label: context.label,
+                                    raw: context.raw,
+                                    dataIndex: context.dataIndex,
+                                    customData: context.dataset.customData
+                                });
+                                let label = context.label || '';
+                                let value = context.raw || 0;
+                                let percent = context.dataset.customData[context.dataIndex] || '0';
+                                return label + ': ' + value + ' người dùng (' + percent + '%)';
+                            }
+                        }
+                    },
+                    datalabels: {
+                        color: '#fff',
+                        anchor: 'center',
+                        align: 'center',
+                        formatter: function (value, context) {
+                            console.log('Formatter context:', {
+                                value: value,
+                                data: context.chart.data.datasets[0].data,
+                                dataIndex: context.dataIndex,
+                                customData: context.dataset.customData
+                            });
+                            if (!context || !context.chart || !context.chart.data || !context.chart.data.datasets[0]) {
+                                console.error('Lỗi: context hoặc dữ liệu biểu đồ không hợp lệ');
+                                return '0%';
+                            }
+                            let percent = context.dataset.customData[context.dataIndex] || '0';
+                            console.log('Nhãn biểu đồ vai trò - Phần trăm:', percent);
+                            return percent + '%'; // Hiển thị phần trăm
+                        },
+                        font: { weight: 'bold', size: 12 },
+                        clip: false
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+
+        async function loadChartData() {
+            const url = '/admin-api/userrolestats?t=' + Date.now();
+
+            // Get JWT token from cookie
+            const token = getCookie('JWT_TOKEN');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) {
+                headers['Authorization'] = 'Bearer ' + token;
+            }
+
+            try {
+                console.log('Đang lấy dữ liệu thống kê vai trò người dùng từ URL:', url);
+                const response = await fetch(url, {
+                    cache: 'no-store',
+                    headers: headers
+                });
+                console.log('Phản hồi API - Trạng thái:', response.status, 'OK:', response.ok);
+
+                if (!response.ok) {
+                    throw new Error(`Lỗi API: ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                console.log('Dữ liệu thống kê vai trò người dùng thô:', JSON.stringify(data, null, 2));
+
+                if (!Array.isArray(data)) {
+                    throw new Error('Dữ liệu thống kê vai trò người dùng không phải là mảng');
+                }
+
+                console.log('Số bản ghi dữ liệu thô:', data.length);
+                console.log('Kiểm tra từng bản ghi dữ liệu thô:');
+                for (let i = 0; i < data.length; i++) {
+                    let item = data[i];
+                    console.log('Bản ghi ' + i + ': role=' + (item.role || 'undefined') + ', count=' + (item.count || 'undefined') + ', percent=' + (item.percent || 'undefined') + ', typeof count=' + typeof item.count);
+                }
+
+                const validData = data.filter(item => item.count >= 0 && typeof item.count === 'number');
+                console.log('Dữ liệu hợp lệ sau lọc:', JSON.stringify(validData, null, 2));
+                console.log('Số bản ghi hợp lệ:', validData.length);
+
+                const labels = validData.map(item => item.role || 'Không xác định');
+                const counts = validData.map(item => item.count || 0);
+                const percents = validData.map(item => item.percent || '0');
+                console.log('Nhãn biểu đồ vai trò:', labels);
+                console.log('Số liệu biểu đồ vai trò:', counts);
+                console.log('Phần trăm biểu đồ vai trò:', percents);
+
+                userRoleChart.data.labels = labels;
+                userRoleChart.data.datasets[0].data = counts;
+                userRoleChart.data.datasets[0].customData = percents;
+                console.log('Dữ liệu biểu đồ trước khi cập nhật:', JSON.stringify(userRoleChart.data, null, 2));
+                userRoleChart.update();
+                console.log('Biểu đồ vai trò đã được cập nhật');
+            } catch (error) {
+                console.error('Lỗi khi lấy dữ liệu thống kê vai trò:', error.message, error.stack);
+                alert('Không thể tải dữ liệu biểu đồ vai trò. Vui lòng kiểm tra console.');
+                userRoleChart.data.labels = ['Lỗi'];
+                userRoleChart.data.datasets[0].data = [0];
+                userRoleChart.data.datasets[0].customData = ['0'];
+                userRoleChart.update();
+            }
+        }
+
+        // Helper function to get cookie value
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+            return null;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await fetchChartData('month');
+            await loadChartData();
+        });
+
+        document.getElementById('timePeriod').addEventListener('change', function () {
+            fetchChartData(this.value);
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script th:src="@{/Script/cherry-blossom.js}"></script>
+</body>
+</html>

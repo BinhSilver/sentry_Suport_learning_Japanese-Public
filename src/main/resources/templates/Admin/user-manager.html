@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{usermgmt.title}">Quản lý người dùng - Sentry</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/indexstyle.css}">
+    <link rel="stylesheet" th:href="@{/css/admindashboard.css}">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/adminnav.css}" rel="stylesheet" />
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <style>
+        /* Table container needs to be scrollable if content is too wide */
+        .table-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        /* Table Styles - Ensure proper column widths */
+        .w-full table {
+            min-width: 900px; /* Ensure table has minimum width */
+            table-layout: auto; /* Let browser auto-layout but with min-widths */
+        }
+
+        .w-full table th,
+        .w-full table td {
+            vertical-align: middle;
+        }
+
+        /* Specific minimum column widths */
+        .w-full table th:nth-child(1), .w-full table td:nth-child(1) { min-width: 80px; } /* Avatar */
+        .w-full table th:nth-child(2), .w-full table td:nth-child(2) { min-width: 150px; } /* Name */
+        .w-full table th:nth-child(3), .w-full table td:nth-child(3) { min-width: 200px; } /* Email */
+        .w-full table th:nth-child(4), .w-full table td:nth-child(4) { min-width: 120px; } /* Phone */
+        .w-full table th:nth-child(5), .w-full table td:nth-child(5) { min-width: 140px; } /* Role */
+        .w-full table th:nth-child(6), .w-full table td:nth-child(6) { min-width: 120px; } /* Status */
+        .w-full table th:nth-child(7), .w-full table td:nth-child(7) { min-width: 180px; } /* Actions */
+
+        /* Responsive table for mobile - keep fixed layout but adjust sizes */
+        @media (max-width: 768px) {
+            .w-full table {
+                min-width: 800px; /* Smaller minimum width for mobile */
+                font-size: 0.75rem;
+            }
+
+            .w-full table th,
+            .w-full table td {
+                padding: 0.25rem;
+            }
+
+            /* Adjust column widths for mobile */
+            .w-full table th:nth-child(1), .w-full table td:nth-child(1) { width: 60px; } /* Avatar - smaller */
+            .w-full table th:nth-child(2), .w-full table td:nth-child(2) { width: 120px; } /* Name - smaller */
+            .w-full table th:nth-child(3), .w-full table td:nth-child(3) { width: 150px; } /* Email - smaller */
+            .w-full table th:nth-child(4), .w-full table td:nth-child(4) { width: 100px; } /* Phone - smaller */
+            .w-full table th:nth-child(5), .w-full table td:nth-child(5) { width: 120px; } /* Role - keep adequate space */
+            .w-full table th:nth-child(6), .w-full table td:nth-child(6) { width: 100px; } /* Status - keep adequate space */
+            .w-full table th:nth-child(7), .w-full table td:nth-child(7) { width: 150px; } /* Actions - smaller */
+
+            /* Ensure role and status text stays horizontal on mobile too */
+            .w-full table td:nth-child(5),
+            .w-full table td:nth-child(6) {
+                font-size: 0.7rem;
+            }
+
+            /* Status badges on mobile */
+            .w-full table td span.px-3.py-1 {
+                font-size: 0.65rem;
+                padding: 0.2rem 0.4rem;
+            }
+        }
+
+        /* --- Modern Modal Styles --- */
+        :root {
+            --danger-color: #dc2626;
+            --danger-bg: #fee2e2;
+            --danger-hover: #b91c1c;
+            --gray-text: #4b5563;
+            --heading-text: #111827;
+            --overlay-bg: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--overlay-bg);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Modal Box */
+        .modal-box {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            text-align: center;
+            transform: scale(0.95) translateY(10px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Modal Icon */
+        .modal-icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--danger-bg);
+            color: var(--danger-color);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Modal Typography */
+        .modal-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--heading-text);
+            margin: 0 0 8px 0;
+        }
+
+        .modal-desc {
+            font-size: 0.875rem;
+            color: var(--gray-text);
+            margin: 0 0 24px 0;
+            line-height: 1.5;
+        }
+
+        /* Modal Actions */
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: none;
+        }
+
+        .btn-cancel {
+            background-color: white;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+
+        .btn-cancel:hover { background-color: #f3f4f6; }
+
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-delete:hover { background-color: var(--danger-hover); }
+
+        /* Toggle Switch Styles - có thể trượt */
+        .switch {
+          position: relative;
+          display: inline-block;
+          width: 60px;
+          height: 34px;
+        }
+
+        .switch input {
+          opacity: 0;
+          width: 0;
+          height: 0;
+        }
+
+        .slider {
+          position: absolute;
+          cursor: pointer;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: #dc2626; /* 🔴 Đỏ cho trạng thái banned (ban) */
+          -webkit-transition: .4s;
+          transition: .4s;
+        }
+
+        .slider.slider-active {
+          background-color: #16a34a !important; /* 🟢 Xanh cho trạng thái active (unban) */
+        }
+
+        .slider:before {
+          position: absolute;
+          content: "";
+          height: 26px;
+          width: 26px;
+          left: 4px;
+          bottom: 4px;
+          background-color: white;
+          -webkit-transition: .4s;
+          transition: .4s;
+        }
+
+        input:checked + .slider {
+          background-color: #16a34a; /* 🟢 Xanh cho trạng thái active (unban) */
+        }
+
+        input:focus + .slider {
+          box-shadow: 0 0 1px #16a34a;
+        }
+
+        input:checked + .slider:before {
+          -webkit-transform: translateX(26px);
+          -ms-transform: translateX(26px);
+          transform: translateX(26px);
+        }
+
+        .slider.round {
+          border-radius: 34px;
+        }
+
+        .slider.round:before {
+          border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-gray-900">
+    <!-- Include admin navigation -->
+    <div th:replace="Admin/navofadmin.html :: nav"></div>
+
+    <!-- Hidden CSRF token for AJAX requests -->
+    <input type="hidden" name="_csrf" th:value="${_csrf.token}" id="csrf-token" />
+
+    <!-- Hidden i18n values for JavaScript text replacement -->
+    <div id="i18n-role-status" style="display: none;">
+        <span id="i18n-admin" th:text="#{usermgmt.admin}">Administrator</span>
+        <span id="i18n-teacher" th:text="#{usermgmt.teacher}">Teacher</span>
+        <span id="i18n-free" th:text="#{usermgmt.free}">Free</span>
+        <span id="i18n-premium" th:text="#{usermgmt.premium}">Premium</span>
+        <span id="i18n-active" th:text="#{usermgmt.status.active}">Active</span>
+        <span id="i18n-banned" th:text="#{usermgmt.status.banned}">Banned</span>
+        <!-- Admin confirmations -->
+        <span id="i18n-confirm-user-ban" th:text="#{admin.confirm.user.ban}">Are you sure you want to ban this user?</span>
+        <span id="i18n-confirm-user-unban" th:text="#{admin.confirm.user.unban}">Are you sure you want to unban this user?</span>
+        <!-- Modal labels -->
+        <span id="i18n-modal-title" th:text="#{admin.modal.confirmTitle}">Confirm Action</span>
+        <span id="i18n-modal-cancel" th:text="#{admin.modal.cancel}">Cancel</span>
+        <span id="i18n-modal-confirm" th:text="#{admin.modal.confirm}">Confirm</span>
+    </div>
+
+    <div class="container-fluid mx-auto px-6 py-6 max-w-screen-2xl">
+
+        <!-- Success/Error Messages -->
+        <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${message}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filter Form -->
+        <div class="bg-black/30 backdrop-blur-sm p-6 rounded-xl shadow-xl mb-6 flex justify-between items-center">
+            <form th:action="@{/Admin/userManagement}" method="get" class="flex flex-wrap gap-4">
+                <div>
+                    <input type="text" name="search" th:value="${searchTerm}"
+                           th:placeholder="#{usermgmt.search.placeholder}"
+                           class="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                </div>
+                <div>
+                    <select name="role" class="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option value="All Roles" th:selected="${selectedRole == 'All Roles'}" th:text="#{usermgmt.all.roles}">Tất cả vai trò</option>
+                        <option value="1" th:selected="${selectedRole == '1'}" th:text="#{usermgmt.free}">Miễn phí</option>
+                        <option value="2" th:selected="${selectedRole == '2'}" th:text="#{usermgmt.premium}">Premium</option>
+                        <option value="3" th:selected="${selectedRole == '3'}" th:text="#{usermgmt.teacher}">Giáo viên</option>
+                        <option value="4" th:selected="${selectedRole == '4'}" th:text="#{usermgmt.admin}">Quản trị viên</option>
+                    </select>
+                </div>
+                <div>
+                    <select name="status" class="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option value="All Status" th:selected="${selectedStatus == 'All Status'}" th:text="#{usermgmt.all.status}">Tất cả trạng thái</option>
+                        <option value="Active" th:selected="${selectedStatus == 'Active'}" th:text="#{usermgmt.active}">Hoạt động</option>
+                        <option value="Inactive" th:selected="${selectedStatus == 'Inactive'}" th:text="#{usermgmt.inactive}">Không hoạt động</option>
+                        <option value="Suspended" th:selected="${selectedStatus == 'Suspended'}" th:text="#{usermgmt.suspended}">Bị đình chỉ</option>
+                    </select>
+                </div>
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition-all duration-200 font-medium" th:text="#{usermgmt.filter}">Lọc</button>
+                <a th:href="@{/Admin/userManagement}" class="bg-white/10 hover:bg-white/20 text-slate-300 px-4 py-2 rounded-lg transition-all duration-200 font-medium inline-block no-underline" th:text="#{usermgmt.clear.filters}">Xóa bộ lọc</a>
+            </form>
+
+            <!-- Statistics Link -->
+            <a th:href="@{/Admin/userStatistics}" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg transition-all duration-200 font-medium no-underline" th:text="#{usermgmt.statistics}">Thống kê</a>
+        </div>
+
+        <!-- User List -->
+        <div class="bg-black/30 backdrop-blur-sm border border-white/10 p-6 rounded-xl shadow-xl overflow-hidden">
+            <div th:if="${!hasUsers}" class="text-slate-400 mb-4 text-center py-8" th:text="#{usermgmt.no.users}">
+                Không tìm thấy người dùng nào phù hợp với bộ lọc.
+            </div>
+
+            <div th:if="${hasUsers}">
+                <div class="table-container">
+                    <table class="course-table text-left">
+                    <thead>
+                        <tr class="bg-white/5 border-b border-white/10">
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{usermgmt.avatar}">Ảnh đại diện</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{usermgmt.fullname}">Họ và tên</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{usermgmt.email}">Email</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{usermgmt.phone}">Số điện thoại</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{usermgmt.role}">Vai trò</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{usermgmt.status}">Trạng thái</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{usermgmt.actions}">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="user : ${users}" class="border-b border-white/5 hover:bg-white/5 transition-colors" th:id="'user-row-' + ${user.userID}">
+                            <td class="p-3">
+                                <img th:src="${user.avatarUrl}"
+                                     alt="Avatar"
+                                     class="rounded-full h-12 w-12 object-cover"
+                                     th:onerror="'this.src=\'/images/default-avatar.png\'; this.onerror=null;'">
+                            </td>
+                            <td class="p-3 text-slate-300" th:text="${user.fullName}"></td>
+                            <td class="p-3 text-slate-300" th:text="${user.email}"></td>
+                            <td class="p-3 text-slate-300" th:text="${user.phoneNumber ?: 'N/A'}"></td>
+                            <td class="p-3" style="white-space: nowrap; overflow: visible; max-width: 140px;">
+                                <span class="px-3 py-1 rounded-lg text-xs font-medium" th:classappend="${user.roleColorClass}"
+                                      th:text="${user.roleName}" style="white-space: nowrap; display: inline-block;"></span>
+                            </td>
+                            <td class="p-3" style="white-space: nowrap; overflow: visible; max-width: 120px;">
+                                <span th:id="'user-' + ${user.userID} + '-badge'"
+                                      class="px-3 py-1 rounded-lg text-xs font-medium"
+                                      th:classappend="${user.statusColorClass}"
+                                      th:text="${user.statusName}" style="white-space: nowrap; display: inline-block;"></span>
+                            </td>
+                            <td class="p-3">
+                                <div class="flex items-center gap-3">
+                                    <!-- Toggle Switch for Ban/Unban -->
+                                    <div class="inline-flex items-center min-w-0">
+                                        <label class="switch">
+                                            <input type="checkbox"
+                                                   th:checked="${!user.isLocked}"
+                                                   th:data-user-id="${user.userID}"
+                                                   th:data-current-status="${user.isLocked}"
+                                                   onclick="event.preventDefault(); toggleUserStatus(this)">
+                                            <span class="slider round"></span>
+                                        </label>
+                                        <span th:id="'user-' + ${user.userID} + '-status'" class="ml-3 text-sm font-medium text-slate-300 whitespace-nowrap">
+                                            <span th:if="${user.isLocked}" th:text="#{usermgmt.status.banned}">Bị khóa</span>
+                                            <span th:if="${!user.isLocked}" th:text="#{usermgmt.status.active}">Hoạt động</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="mt-6 flex justify-center" th:if="${totalPages > 1}">
+                    <nav aria-label="Page navigation">
+                        <ul class="flex list-none gap-1">
+                            <li th:if="${currentPage > 0}">
+                                <a th:href="@{/Admin/userManagement(page=0, role=${selectedRole}, status=${selectedStatus}, search=${searchTerm})}"
+                                   class="px-3 py-2 bg-white/10 text-slate-300 rounded-lg hover:bg-white/20 transition-colors">«</a>
+                            </li>
+
+                            <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                                <a th:if="${i != currentPage}"
+                                   th:href="@{/Admin/userManagement(page=${i}, role=${selectedRole}, status=${selectedStatus}, search=${searchTerm})}"
+                                   class="px-3 py-2 bg-white/10 text-slate-300 rounded-lg hover:bg-white/20 transition-colors"
+                                   th:text="${i + 1}"></a>
+                                <span th:if="${i == currentPage}"
+                                      class="px-3 py-2 bg-indigo-600 text-white rounded-lg font-medium"
+                                      th:text="${i + 1}"></span>
+                            </li>
+
+                            <li th:if="${currentPage < totalPages - 1}">
+                                <a th:href="@{/Admin/userManagement(page=${totalPages - 1}, role=${selectedRole}, status=${selectedStatus}, search=${searchTerm})}"
+                                   class="px-3 py-2 bg-white/10 text-slate-300 rounded-lg hover:bg-white/20 transition-colors">»</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmationModal">
+        <div class="modal-box">
+            <div class="modal-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+            </div>
+            <h3 class="modal-title" id="confirmationModalLabel" th:text="#{admin.modal.confirmTitle}">Confirm Action</h3>
+            <p class="modal-desc" id="confirmationMessage">
+                Are you sure you want to perform this action?
+            </p>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" id="cancelBtn" th:text="#{admin.modal.cancel}">Cancel</button>
+                <button class="btn btn-delete" id="confirmBtn" th:text="#{admin.modal.confirm}">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- AJAX Toggle User Status Script -->
+    <script>
+        // Custom confirmation modal function
+        function showConfirmationModal(message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirmationModal');
+                const messageElement = document.getElementById('confirmationMessage');
+                const confirmBtn = document.getElementById('confirmBtn');
+                const cancelBtn = document.getElementById('cancelBtn');
+
+                messageElement.textContent = message;
+
+                const handleConfirm = () => {
+                    closeModal();
+                    resolve(true);
+                };
+
+                const handleCancel = () => {
+                    closeModal();
+                    resolve(false);
+                };
+
+                const closeModal = () => {
+                    modal.classList.remove('active');
+                    confirmBtn.removeEventListener('click', handleConfirm);
+                    cancelBtn.removeEventListener('click', handleCancel);
+                    modal.removeEventListener('click', handleCancel);
+                };
+
+                confirmBtn.addEventListener('click', handleConfirm);
+                cancelBtn.addEventListener('click', handleCancel);
+                modal.addEventListener('click', handleCancel);
+
+                modal.classList.add('active');
+
+                // ESC key support
+                const handleEscape = (event) => {
+                    if (event.key === 'Escape') {
+                        closeModal();
+                        resolve(false);
+                        document.removeEventListener('keydown', handleEscape);
+                    }
+                };
+                document.addEventListener('keydown', handleEscape);
+            });
+        }
+
+        async function toggleUserStatus(checkbox) {
+            // Prevent event bubbling and multiple triggers
+            event.stopPropagation();
+
+            // Validate checkbox element and data
+            if (!checkbox || !checkbox.dataset) {
+                console.error('Invalid checkbox element');
+                return;
+            }
+
+            const userId = parseInt(checkbox.dataset.userId);
+            if (isNaN(userId)) {
+                console.error('Invalid user ID');
+                return;
+            }
+
+            const isCurrentlyLocked = (checkbox.dataset.currentStatus === 'true');
+
+            // Validate UI consistency
+            const expectedChecked = !isCurrentlyLocked;
+            if (checkbox.checked !== expectedChecked) {
+                console.warn('UI state inconsistency detected, correcting...');
+                checkbox.checked = expectedChecked;
+                updateSliderClass(checkbox, expectedChecked);
+            }
+
+            // Disable immediately to prevent multiple clicks
+            checkbox.disabled = true;
+            checkbox.style.cursor = 'not-allowed';
+
+            try {
+                // Determine action and confirmation message
+                const confirmAction = isCurrentlyLocked ? 'unban' : 'ban';
+                const confirmMessage = isCurrentlyLocked
+                    ? document.getElementById('i18n-confirm-user-unban').textContent
+                    : document.getElementById('i18n-confirm-user-ban').textContent;
+
+                // Show confirmation dialog
+                const confirmed = await showConfirmationModal(confirmMessage);
+                if (!confirmed) {
+                    // User cancelled, ensure UI reverts to original state
+                    const originalChecked = !isCurrentlyLocked;
+                    checkbox.checked = originalChecked;
+                    updateSliderClass(checkbox, originalChecked);
+                    return;
+                }
+            } catch (modalError) {
+                console.error('Modal error:', modalError);
+                // Revert UI on modal error
+                const originalChecked = !isCurrentlyLocked;
+                checkbox.checked = originalChecked;
+                updateSliderClass(checkbox, originalChecked);
+                return;
+            } finally {
+                // Always re-enable checkbox
+                checkbox.disabled = false;
+                checkbox.style.cursor = '';
+            }
+
+            console.log(`Toggle started for user ${userId}: isCurrentlyLocked = ${isCurrentlyLocked}, checkbox.checked = ${checkbox.checked}`);
+
+            // currentStatus = true means user is currently LOCKED (banned)
+            // currentStatus = false means user is currently ACTIVE (not locked)
+            const currentStatus = isCurrentlyLocked;
+
+            // Validate and get CSRF token
+            const csrfToken = document.getElementById('csrf-token')?.value;
+            if (!csrfToken) {
+                console.error('CSRF token not found');
+                showToast('Lỗi bảo mật. Vui lòng tải lại trang.', 'error');
+                return;
+            }
+
+            // Prepare form data
+            const formData = new FormData();
+            formData.append('_csrf', csrfToken);
+            formData.append('userId', userId);
+            // If currently locked (currentStatus = true), action = 'active' to unban user
+            // If currently active (currentStatus = false), action = 'block' to ban user
+            const action = currentStatus ? 'active' : 'block';
+            console.log(`Sending action: ${action} for currentStatus: ${currentStatus}`);
+            formData.append('action', action);
+            formData.append('search', '');
+            formData.append('role', 'All Roles');
+            formData.append('status', 'All Status');
+            formData.append('page', '0');
+
+            // Submit via AJAX with timeout
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+            fetch('/Admin/userManagement/ajax', {
+                method: 'POST',
+                body: formData,
+                signal: controller.signal
+            })
+            .then(response => {
+                clearTimeout(timeoutId);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Hiển thị thông báo thành công và reload trang để cập nhật UI
+                    showToast('Cập nhật trạng thái người dùng thành công!', 'success');
+
+                    // Reload trang sau 1 giây để đảm bảo UI được cập nhật
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    throw new Error(data.message || 'Server error');
+                }
+            })
+            .catch(error => {
+                clearTimeout(timeoutId);
+                console.error('AJAX Error:', error);
+
+                // Revert all UI elements to original state
+                const originalChecked = !currentStatus;
+                checkbox.checked = originalChecked;
+                updateSliderClass(checkbox, originalChecked);
+                checkbox.dataset.currentStatus = currentStatus.toString();
+
+                let errorMessage = 'Không thể cập nhật trạng thái. Vui lòng thử lại.';
+                if (error.name === 'AbortError') {
+                    errorMessage = 'Yêu cầu bị timeout. Vui lòng thử lại.';
+                } else if (error.message.includes('Failed to fetch')) {
+                    errorMessage = 'Không thể kết nối đến server. Kiểm tra kết nối mạng.';
+                }
+
+                showToast(errorMessage, 'error');
+            });
+        }
+
+        function updateSliderClass(checkbox, isActive) {
+            const slider = checkbox?.nextElementSibling;
+            if (!slider || !slider.classList.contains('slider')) {
+                console.warn('Slider element not found');
+                return;
+            }
+
+            if (isActive) {
+                slider.classList.add('slider-active');
+            } else {
+                slider.classList.remove('slider-active');
+            }
+        }
+
+        function updateUserStatusUI(userId, newStatus) {
+            // newStatus = true means user is now ACTIVE (not locked)
+            // newStatus = false means user is now BANNED (locked)
+
+            console.log(`Updating UI for user ${userId}: newStatus = ${newStatus}`);
+
+            // Update checkbox and slider
+            const checkbox = document.querySelector(`input[data-user-id="${userId}"]`);
+            if (checkbox) {
+                checkbox.checked = !newStatus; // checked = true when active (not locked)
+                updateSliderClass(checkbox, !newStatus);
+                checkbox.dataset.currentStatus = newStatus.toString();
+            }
+
+            // Update status badge
+            const statusBadge = document.getElementById(`user-${userId}-badge`);
+            if (statusBadge) {
+                // Remove existing color classes
+                statusBadge.classList.remove('bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800', 'bg-orange-100', 'text-orange-800');
+
+                if (newStatus) {
+                    // Active status - green
+                    statusBadge.classList.add('bg-green-100', 'text-green-800');
+                    statusBadge.textContent = document.getElementById('i18n-active').textContent;
+                } else {
+                    // Banned status - orange (nhất quán với server-side)
+                    statusBadge.classList.add('bg-orange-100', 'text-orange-800');
+                    statusBadge.textContent = document.getElementById('i18n-banned').textContent;
+                }
+                console.log(`Updated badge: ${statusBadge.textContent}, classes: ${statusBadge.className}`);
+            } else {
+                console.error(`Status badge not found for user ${userId}`);
+            }
+
+            // Update status text next to toggle
+            const statusText = document.getElementById(`user-${userId}-status`);
+            if (statusText) {
+                statusText.innerHTML = newStatus ?
+                    `<span>${document.getElementById('i18n-active').textContent}</span>` :
+                    `<span>${document.getElementById('i18n-banned').textContent}</span>`;
+                console.log(`Updated status text: ${statusText.innerHTML}`);
+            } else {
+                console.error(`Status text not found for user ${userId}`);
+            }
+        }
+
+        function showToast(message, type) {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 px-4 py-2 rounded-lg shadow-lg z-50 text-white font-medium transition-all duration-300 ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            }`;
+            toast.textContent = message;
+
+            // Add to DOM
+            document.body.appendChild(toast);
+
+            // Animate in
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+            }, 100);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Validate and fix initial UI state consistency
+        function validateInitialState() {
+            const checkboxes = document.querySelectorAll('input[data-user-id]');
+            checkboxes.forEach(checkbox => {
+                const userId = checkbox.dataset.userId;
+                const isCurrentlyLocked = (checkbox.dataset.currentStatus === 'true');
+                const expectedChecked = !isCurrentlyLocked;
+
+                // Check if checkbox state matches data attribute
+                if (checkbox.checked !== expectedChecked) {
+                    console.warn(`Initial state inconsistency for user ${userId}, fixing...`);
+                    checkbox.checked = expectedChecked;
+                    updateSliderClass(checkbox, expectedChecked);
+                }
+            });
+        }
+
+        // Replace hardcoded Vietnamese text with i18n values on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Validate initial state first
+            validateInitialState();
+            const translations = {
+                'Quản trị viên': document.getElementById('i18n-admin').textContent,
+                'Giáo viên': document.getElementById('i18n-teacher').textContent,
+                'Miễn phí': document.getElementById('i18n-free').textContent,
+                'Premium': document.getElementById('i18n-premium').textContent,
+                'Hoạt động': document.getElementById('i18n-active').textContent,
+                'Bị khóa': document.getElementById('i18n-banned').textContent
+            };
+
+            // Replace text in table cells and status badges
+            document.querySelectorAll('td span.px-3.py-1, span[id$="-status"] span').forEach(element => {
+                const originalText = element.textContent.trim();
+                if (translations[originalText]) {
+                    element.textContent = translations[originalText];
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>

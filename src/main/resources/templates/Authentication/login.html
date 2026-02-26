@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{login.pageTitle}">Đăng Nhập - Sentry</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/index.css}" rel="stylesheet" />
+    <!-- GSAP cho yeti animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="toggle-box">
+        <div class="toggle-panel toggle-left">
+            <!-- Include bear animation nếu có, giả sử bear.jsp được chuyển sang Thymeleaf fragment -->
+            <div th:insert="~{Yeti/yeti :: yeti-fragment}"></div>
+            <p th:text="#{login.noAccount}">Chưa có tài khoản?</p>
+            <a th:href="@{/signup}" class="btn register-btn" th:text="#{login.registerBtn}">Đăng ký</a>
+        </div>
+        <div class="toggle-panel toggle-right">
+            <h1 th:text="#{login.welcome}">Xin chào</h1>
+            <p th:text="#{login.hasAccount}">Đã có sẵn tài khoản?</p>
+            <a th:href="@{/login}" class="btn login-btn" th:text="#{login.loginBtn}">Đăng nhập</a>
+        </div>
+    </div>
+
+    <!-- Form Đăng nhập -->
+    <div class="form-box login">
+        <form th:action="@{/login}" method="post">
+            <!-- CSRF Token bắt buộc cho Spring Security -->
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+            <h1 th:text="#{login.title}">Đăng nhập</h1>
+
+            <!-- Hiển thị thông báo -->
+            <div th:if="${errorMessage}" class="alert alert-danger" style="color: red; padding: 10px; margin-bottom: 15px; border: 1px solid red; border-radius: 5px;">
+                <p th:text="${errorMessage}"></p>
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success" style="color: green; padding: 10px; margin-bottom: 15px; border: 1px solid green; border-radius: 5px;">
+                <p th:text="${successMessage}"></p>
+            </div>
+            <div th:if="${warningMessage}" class="alert alert-warning" style="color: orange; padding: 10px; margin-bottom: 15px; border: 1px solid orange; border-radius: 5px;">
+                <p th:text="${warningMessage}"></p>
+            </div>
+
+            <div class="input-box">
+                <input type="email" id="email" name="email" th:placeholder="#{login.emailPlaceholder}" required>
+                <i class='bx bxs-user'></i>
+            </div>
+            <div class="input-box">
+                <input type="password" id="password" name="password" th:placeholder="#{login.passwordPlaceholder}" required>
+                <i class='bx bxs-lock-alt'></i>
+            </div>
+            <!-- Show Password and Forgot Password Row -->
+            <div class="password-options">
+                <div class="show-password-checkbox">
+                    <label for="showPassword">
+                        <input type="checkbox" id="showPassword" name="showPassword" data-password-checkbox data-targets="password">
+                        <span>Hiển thị mật khẩu</span>
+                    </label>
+                </div>
+                <div class="forgot-link">
+                    <a th:href="@{/forgot-password}" th:text="#{login.forgotPassword}">Quên mật khẩu?</a>
+                </div>
+            </div>
+
+            <button type="submit" class="btn" th:text="#{login.submitBtn}">Đăng nhập</button>
+            <p th:text="#{login.orLoginWith}">hoặc đăng nhập với ứng dụng khác</p>
+            <div class="social-icons">
+                <a th:href="@{/login-google}"><i class='bx bxl-google'></i></a>
+                <a href="#"><i class='bx bxl-facebook'></i></a>
+                <a href="#"><i class='bx bxl-github'></i></a>
+                <a href="#"><i class='bx bxl-linkedin'></i></a>
+            </div>
+        </form>
+    </div>
+
+    
+
+    <div class="form-box forgot" style="display: none;">
+
+    </div>
+</div>
+
+<script th:src="@{/js/yeti-login.js}"></script>
+<script th:src="@{/js/password-toggle.js}"></script>
+<script th:src="@{/js/login.js}"></script>
+<script>
+    // Logic toggle form (dựa trên mã cũ, điều chỉnh cho Thymeleaf)
+    document.addEventListener("DOMContentLoaded", function () {
+        const container = document.querySelector(".container");
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('signup') && container) {
+            container.classList.add('active');
+            container.classList.remove('active-change');
+            // Hiển thị form register nếu cần
+        }
+    });
+</script>
+</body>
+</html>

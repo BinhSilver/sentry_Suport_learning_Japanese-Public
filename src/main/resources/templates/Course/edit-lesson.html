@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{course.editLesson.title}">Edit Lesson</title>
+
+    <!-- CSS -->
+    <link th:href="@{/css/common.css}" rel="stylesheet"/>
+    <link th:href="@{/css/course/form.css}" rel="stylesheet"/>
+    <link th:href="@{/css/course/edit-lessons.css}" rel="stylesheet"/>
+    <link th:href="@{/css/premium-popup.css}" rel="stylesheet"/>
+
+    <style>
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .editor-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<div th:replace="~{Home/nav :: nav}"></div>
+
+<main class="max-w-5xl"
+      th:attr="data-course-id=${courseId}"
+      th:attrappend=" data-lesson-id=${lessonId}">
+
+    <!-- HEADER -->
+    <div class="form-header">
+        <h2 class="text-xl font-semibold" th:text="'✏️ ' + #{course.editLesson.header}">✏️ Edit Lesson</h2>
+        <p class="subtitle" th:text="#{course.editLesson.subtitle}">Update grammar, kanji, vocabulary and video.</p>
+    </div>
+
+    <!-- ALERTS -->
+    <div th:if="${param.success}" class="alert alert-success">
+        <span th:text="${param.success[0]}"></span>
+    </div>
+
+    <div th:if="${error}" class="alert alert-error">
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- =========================== -->
+    <!-- EDIT LESSON FORM            -->
+    <!-- =========================== -->
+    <form id="lessonEditorForm"
+          class="create-lesson-section"
+          enctype="multipart/form-data"
+          th:attr="data-course-id=${courseId}">
+
+        <input type="hidden" id="lessonId" name="lessonId" th:value="${lessonId}"/>
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <!-- HEADER: BUTTONS -->
+        <div class="editor-header">
+            <h3 class="text-lg font-semibold" th:text="#{course.editLesson.lessonDetails}">Lesson Details</h3>
+
+            <div class="editor-actions">
+
+                <button type="submit"
+                        id="saveLessonBtn"
+                        class="btn btn-primary" th:text="'💾 ' + #{course.editLesson.save}">
+                    💾 Save
+                </button>
+
+                <button type="button"
+                        id="deleteLessonBtn"
+                        class="btn btn-danger" th:text="'🗑 ' + #{course.editLesson.delete}">
+                    🗑 Delete
+                </button>
+
+            </div>
+        </div>
+
+        <!-- =========================== -->
+        <!-- BASIC INFO                  -->
+        <!-- =========================== -->
+        <div class="form-section">
+            <div class="form-section-title" th:text="'📝 ' + #{course.editLesson.info}">📝 Lesson Information</div>
+
+            <div class="form-group">
+                <label class="form-label" th:text="#{course.editLesson.titleLabel}">Lesson Title *</label>
+                <input type="text" name="title" class="form-input" required/>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" th:text="#{course.editLesson.description}">Description</label>
+                <textarea name="description" class="form-textarea" rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" th:text="#{course.editLesson.videoUrl}">Video URL</label>
+                <input type="url" name="videoUrl" class="form-input"/>
+                <p class="text-hint" th:text="#{course.editLesson.orUpload}">Or upload MP4</p>
+                <input type="file" name="videoFile" accept="video/mp4" class="form-input"/>
+            </div>
+        </div>
+
+        <!-- =========================== -->
+        <!-- GRAMMAR                     -->
+        <!-- =========================== -->
+        <div class="form-section">
+            <div class="form-section-title" th:text="'📖 ' + #{course.editLesson.grammar}">📖 Grammar</div>
+
+            <div id="editGrammarList" class="dynamic-list"></div>
+
+            <button type="button" class="btn-add-item"
+                    onclick="addGrammarItem('#editGrammarList')" th:text="#{course.editLesson.addGrammar}">
+                + Add Grammar
+            </button>
+        </div>
+
+        <!-- =========================== -->
+        <!-- KANJI                       -->
+        <!-- =========================== -->
+        <div class="form-section">
+            <div class="form-section-title" th:text="'🈯 ' + #{course.editLesson.kanji}">🈯 Kanji</div>
+
+            <div id="editKanjiList" class="dynamic-list"></div>
+
+            <button type="button"
+                    class="btn-add-item"
+                    onclick="addKanjiItem('#editKanjiList')" th:text="#{course.editLesson.addKanji}">
+                + Add Kanji
+            </button>
+        </div>
+
+        <!-- =========================== -->
+        <!-- VOCAB                       -->
+        <!-- =========================== -->
+        <div class="form-section">
+            <div class="form-section-title" th:text="'📚 ' + #{course.editLesson.vocabulary}">📚 Vocabulary</div>
+
+            <div id="editVocabularyList" class="dynamic-list"></div>
+
+            <button type="button"
+                    class="btn-add-item"
+                    onclick="addVocabularyItem('#editVocabularyList')" th:text="#{course.editLesson.addVocab}">
+                + Add Vocabulary
+            </button>
+        </div>
+
+    </form>
+</main>
+
+<!-- ================================= -->
+<!-- DELETE POPUP                      -->
+<!-- ================================= -->
+<div id="deleteConfirmPopup" class="popup-overlay hidden">
+    <div class="popup-box">
+        <h3 class="popup-title" th:text="#{course.editLesson.popup.title}">Delete Lesson</h3>
+        <p class="popup-message" th:text="#{course.editLesson.popup.message}">Are you sure you want to delete this lesson?</p>
+
+        <div class="popup-actions">
+            <button id="confirmDeleteBtn" class="btn btn-danger" th:text="#{course.editLesson.popup.delete}">Delete</button>
+            <button id="cancelDeleteBtn" class="btn btn-secondary" th:text="#{course.editLesson.popup.cancel}">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- =============================== -->
+<!-- PREMIUM UPGRADE POPUP          -->
+<!-- =============================== -->
+<div id="premiumUpgradePopup" class="popup-overlay" style="display: none;">
+    <div class="popup-box">
+        <h3 class="popup-title" th:text="#{lesson.ai.premium.popup.title}">Nâng cấp Premium</h3>
+        <p class="popup-message" th:text="#{lesson.ai.premium.popup.message}">Tính năng tạo lesson bằng AI chỉ dành cho giáo viên có gói Premium. Vui lòng nâng cấp để sử dụng tính năng này.</p>
+        <div class="popup-actions">
+            <button id="confirmUpgradeBtn" class="btn btn-primary" th:text="#{lesson.ai.premium.popup.upgradeButton}">Nâng cấp</button>
+            <button id="cancelUpgradeBtn" class="btn btn-secondary" th:text="#{lesson.ai.premium.popup.cancelButton}">Hủy</button>
+        </div>
+    </div>
+</div>
+
+<!-- JS -->
+<script th:src="@{/js/premium-popup.js}"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    window.isPremium = /*[[${isPremium}]]*/ false;
+    window.showUpgrade = /*[[${showUpgrade}]]*/ true;
+    /*]]>*/
+</script>
+<script th:src="@{/js/nav.js}"></script>
+<script th:src="@{/js/edit-lesson.js}"></script>
+
+</body>
+</html>

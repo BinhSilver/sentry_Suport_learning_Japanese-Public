@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="${mode} == 'edit' ? #{lesson.form.edit.title} : #{lesson.form.add.title}">Lesson Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link th:href="@{/css/lesson/lesson-form.css}" rel="stylesheet" />
+</head>
+<body>
+
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <main class="max-w-3xl">
+    <div class="form-header">
+      <h2 class="text-xl font-semibold" th:text="${mode} == 'edit' ? #{lesson.form.edit.title} : #{lesson.form.add.title}"></h2>
+      <a th:href="${backUrl != null ? backUrl : '/courses'}" class="btn" th:text="#{lesson.form.back}">Back</a>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${param.success}" class="alert alert-success">
+      <span th:text="${param.success[0]}"></span>
+    </div>
+    <div th:if="${error}" class="alert alert-error">
+      <span th:text="${error}"></span>
+    </div>
+
+    <div class="form-card">
+      <form th:action="${formAction != null ? formAction : (mode == 'edit' ? '/teacher/lesson/edit/' + lesson.lessonID : '/teacher/course/' + courseId + '/lesson/add')}" 
+            th:object="${lessonForm}" 
+            method="post" 
+            enctype="multipart/form-data"
+            novalidate>
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+        <div class="form-group">
+          <label class="form-label" th:text="#{lesson.form.title.label}">Title <span style="color: red;">*</span></label>
+          <input type="text" th:field="*{title}" th:placeholder="#{lesson.form.title.placeholder}" required maxlength="255" class="form-input" />
+          <div class="form-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" th:text="#{lesson.form.description.label}">Description</label>
+          <textarea rows="4" th:field="*{description}" th:placeholder="#{lesson.form.description.placeholder}" maxlength="1000" class="form-textarea"></textarea>
+          <div class="form-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+        </div>
+
+        <div class="form-checkbox-group">
+          <label class="form-checkbox">
+            <input type="checkbox" th:field="*{isHidden}" />
+            <span class="text-sm" th:text="#{lesson.form.hidden}">Hidden</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" th:text="#{lesson.form.file.label}">File Upload (Optional)</label>
+          <p class="text-sm text-slate-500" style="margin-bottom: 0.5rem;" th:text="#{lesson.form.file.hint}"></p>
+            Allowed formats: PDF, DOCX, DOC, MP4, TXT (Max: 50MB)
+          </p>
+          <input type="file" 
+                 id="fileInput" 
+                 name="file" 
+                 accept=".pdf,.docx,.doc,.mp4,.txt"
+                 class="form-input" />
+          <div id="filePreview" style="margin-top: 0.5rem;"></div>
+          <div th:if="${lesson != null && lesson.fileName != null}" class="text-sm text-slate-600" style="margin-top: 0.5rem;">
+            <strong th:text="#{lesson.form.file.current} + ':'">Current file:</strong> <span th:text="${lesson.fileName}"></span>
+            <span th:if="${lesson.fileSize != null}" th:text="'(' + ${#numbers.formatDecimal(lesson.fileSize / 1024.0 / 1024.0, 1, 2)} + ' MB)'"></span>
+            <br />
+            <span class="text-xs text-slate-500" th:text="#{lesson.form.file.replace}">Upload a new file to replace the current one.</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" th:text="${mode} == 'edit' ? #{lesson.form.update} : #{lesson.form.create}"></button>
+          <a th:href="${backUrl != null ? backUrl : '/courses'}" class="btn" th:text="#{lesson.form.cancel}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <script th:src="@{/js/nav.js}"></script>
+  <script th:src="@{/js/add-lesson.js}"></script>
+
+</body>
+</html>

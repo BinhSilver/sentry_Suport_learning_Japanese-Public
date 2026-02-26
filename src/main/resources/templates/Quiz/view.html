@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="${quiz.title} + ' - Quiz'">Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <link th:href="@{/css/quiz-view.css}" rel="stylesheet" />
+</head>
+<body>
+
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <main class="quiz-container">
+    <!-- Quiz Timer - Fixed position at top right -->
+    <div id="quizTimer" class="quiz-timer-fixed">
+      <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+      <span class="material-icons" style="font-size: 2rem; color: #10b981;">schedule</span>
+      <div id="quizTimerDisplay" class="timer-display">0:00</div>
+      <div class="timer-label">Thời gian còn lại</div>
+    </div>
+
+    <div class="quiz-header">
+      <a th:href="@{'/courses/' + ${quiz.lesson.course.courseID} + '/lessons/' + ${quiz.lesson.lessonID} + '/detail'}" class="quiz-back-link">◀ Quay lại bài học</a>
+      <h1 class="quiz-title" th:text="${quiz.title}"></h1>
+    </div>
+
+    <!-- Quiz Form -->
+    <div id="quizFormContainer" class="quiz-form-wrapper">
+      <form id="quizForm">
+        <div id="questionsContainer">
+          <!-- Câu hỏi sẽ được load động từ API -->
+        </div>
+
+        <div class="quiz-actions">
+          <button type="submit" class="btn-submit-quiz">Nộp bài</button>
+          <button type="button" id="cancelQuizBtn" class="btn-cancel-quiz">Hủy</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Quiz Result (ẩn ban đầu) -->
+    <div id="quizResultContainer" class="quiz-result-wrapper" style="display: none;">
+      <div class="result-header">
+        <h2>Kết quả Quiz</h2>
+      </div>
+      <div id="resultContent">
+        <!-- Kết quả sẽ được hiển thị ở đây -->
+      </div>
+      <div class="result-actions" id="resultActions">
+        <!-- CTA buttons will be dynamically added by JS -->
+      </div>
+    </div>
+
+    <!-- Loading indicator -->
+    <div id="loadingIndicator" class="loading-indicator">
+      <p>Đang tải quiz...</p>
+    </div>
+  </main>
+
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <!-- CSRF Token -->
+  <meta name="_csrf" th:content="${_csrf.token}"/>
+  <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+  <script th:src="@{/js/nav.js}"></script>
+  <script th:src="@{/js/quiz-view.js}"></script>
+  <!-- Hidden data for JavaScript -->
+  <input type="hidden" id="lessonId" th:value="${quiz.lesson.lessonID}" />
+  <input type="hidden" id="courseId" th:value="${quiz.lesson.course.courseID}" />
+  
+  <script th:inline="javascript">
+    // Pass quizId to JavaScript
+    window.quizId = /*[[${quizId}]]*/ null;
+    window.currentUserId = /*[[${currentUserId}]]*/ null;
+    window.lessonId = /*[[${quiz.lesson.lessonID}]]*/ null;
+    window.courseId = /*[[${quiz.lesson.course.courseID}]]*/ null;
+  </script>
+
+</body>
+</html>
+

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="#{flashcard.pageTitle}">Flashcards - Sentry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <link th:href="@{/css/flashcard.css}" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <main>
+    <div class="flashcard-header">
+      <div>
+        <h1 class="text-2xl font-bold mb-2" th:text="#{flashcard.title}">Flashcards</h1>
+        <p class="text-slate-400 text-sm" th:text="#{flashcard.subtitle}">Học và ôn tập với flashcard</p>
+      </div>
+      <a th:href="@{/flashcards/create}" class="btn btn-primary" sec:authorize="isAuthenticated()">
+        <span class="btn-icon">+</span>
+        <span th:text="#{flashcard.createNew}">Tạo Flashcard Mới</span>
+      </a>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="flashcard-search-container" sec:authorize="isAuthenticated()">
+      <div class="search-box">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input type="text" id="searchInput" th:placeholder="#{flashcard.search.public.placeholder}" class="search-input" />
+        <button type="button" id="clearSearch" class="clear-search-btn" style="display: none;">×</button>
+      </div>
+    </div>
+
+    <!-- My Flashcards Section -->
+    <div sec:authorize="isAuthenticated()" class="flashcard-section">
+      <div class="section-header">
+        <h2 class="text-xl font-semibold" th:text="#{flashcard.myFlashcards}">Flashcards của tôi</h2>
+        <span class="section-count" id="myFlashcardsCount" th:text="${myFlashcards != null ? #lists.size(myFlashcards) : 0} + ' ' + #{flashcard.sets}"></span>
+      </div>
+      <div class="flashcard-grid" id="myFlashcardsGrid" th:if="${myFlashcards != null and !#lists.isEmpty(myFlashcards)}">
+        <div th:each="fc : ${myFlashcards}" class="flashcard-card" data-title th:attr="data-title=${fc.title}, data-description=${fc.description}">
+          <div class="flashcard-card-image" th:if="${fc.coverImage}">
+            <img th:src="${fc.coverImage}" alt="cover" loading="lazy" />
+            <div class="card-overlay"></div>
+          </div>
+          <div class="flashcard-card-image" th:unless="${fc.coverImage}">
+            <div class="card-placeholder">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+              </svg>
+            </div>
+          </div>
+          <div class="flashcard-card-content">
+            <h3 class="flashcard-card-title" th:text="${fc.title}"></h3>
+            <div class="flashcard-card-badges" th:if="${fc.isSaved}">
+              <span class="badge-saved" th:attr="data-flashcard-id=${fc.flashcardID}" th:text="#{flashcard.saved}">Saved</span>
+            </div>
+            <p class="flashcard-card-description" th:text="${#strings.abbreviate(fc.description, 100)}"></p>
+            <div class="flashcard-card-meta">
+              <span class="flashcard-card-count">
+                <svg class="meta-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                </svg>
+                <span th:text="${fc.itemCount} + ' ' + #{flashcard.cards}"></span>
+              </span>
+              <span class="flashcard-card-badge" th:if="${fc.isPublic}">
+                <svg class="meta-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                <span th:text="#{flashcard.public}">Công khai</span>
+              </span>
+            </div>
+            <div class="flashcard-card-actions">
+              <a th:href="@{'/flashcards/' + ${fc.flashcardID}}" class="btn btn-secondary btn-sm">
+                <span th:text="#{flashcard.view}">Xem</span>
+              </a>
+              <a th:href="@{'/flashcards/' + ${fc.flashcardID} + '/study'}" class="btn btn-primary btn-sm">
+                <span th:text="#{flashcard.study}">Học</span>
+              </a>
+              <button type="button"
+                      class="btn btn-danger btn-sm"
+                      th:attr="data-id=${fc.flashcardID}"
+                      onclick="deleteFlashcard(this)"
+                      th:unless="${fc.isSaved}">
+                <span th:text="#{flashcard.delete}">Xóa</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div th:if="${myFlashcards == null or #lists.isEmpty(myFlashcards)}" class="empty-state">
+        <div class="empty-icon">📚</div>
+        <h3 class="empty-title" th:text="#{flashcard.empty.title}">Chưa có flashcard nào</h3>
+        <p class="empty-description" th:text="#{flashcard.empty.description}">Tạo flashcard đầu tiên của bạn để bắt đầu học!</p>
+        <a th:href="@{/flashcards/create}" class="btn btn-primary" th:text="#{flashcard.createNew}">Tạo Flashcard Mới</a>
+      </div>
+    </div>
+
+    <!-- Public Flashcards Section -->
+    <div class="flashcard-section">
+      <div class="section-header">
+        <h2 class="text-xl font-semibold" th:text="#{flashcard.publicFlashcards}">Flashcards Công khai</h2>
+        <span class="section-count" id="publicFlashcardsCount" th:text="${publicFlashcards != null ? #lists.size(publicFlashcards) : 0} + ' ' + #{flashcard.sets}"></span>
+      </div>
+      <div class="flashcard-grid" id="publicFlashcardsGrid" th:if="${publicFlashcards != null and !#lists.isEmpty(publicFlashcards)}">
+        <div th:each="fc : ${publicFlashcards}" class="flashcard-card" data-title th:attr="data-title=${fc.title}, data-description=${fc.description}">
+          <div class="flashcard-card-image" th:if="${fc.coverImage}">
+            <img th:src="${fc.coverImage}" alt="cover" loading="lazy" />
+            <div class="card-overlay"></div>
+          </div>
+          <div class="flashcard-card-image" th:unless="${fc.coverImage}">
+            <div class="card-placeholder">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+              </svg>
+            </div>
+          </div>
+          <div class="flashcard-card-content">
+            <h3 class="flashcard-card-title" th:text="${fc.title}"></h3>
+            <p class="flashcard-card-description" th:text="${#strings.abbreviate(fc.description, 100)}"></p>
+            <div class="flashcard-card-meta">
+              <span class="flashcard-card-author">
+                <svg class="meta-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span th:text="${fc.userName}"></span>
+              </span>
+              <span class="flashcard-card-count">
+                <svg class="meta-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                </svg>
+                <span th:text="${fc.itemCount} + ' ' + #{flashcard.cards}"></span>
+              </span>
+            </div>
+            <div class="flashcard-card-actions">
+              <a th:href="@{'/flashcards/' + ${fc.flashcardID}}" class="btn btn-secondary btn-sm" th:text="#{flashcard.view}">Xem</a>
+              <a th:href="@{'/flashcards/' + ${fc.flashcardID} + '/study'}" class="btn btn-primary btn-sm" th:text="#{flashcard.study}">Học</a>
+              <button type="button" class="btn btn-success btn-sm" th:if="${(fc.isSaved == null or !fc.isSaved) and (currentUserId == null or fc.userID != currentUserId)}" th:onclick="'saveFlashcardFromSearch(' + ${fc.flashcardID} + ')'" th:text="#{flashcard.save}">Lưu</button>
+              <span class="badge-saved" th:if="${fc.isSaved != null and fc.isSaved}" th:attr="data-flashcard-id=${fc.flashcardID}" th:text="#{flashcard.saved}">Đã lưu</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div th:if="${publicFlashcards == null or #lists.isEmpty(publicFlashcards)}" class="empty-state">
+        <div class="empty-icon">🌐</div>
+        <h3 class="empty-title" th:text="#{flashcard.empty.public.title}">Chưa có flashcard công khai</h3>
+        <p class="empty-description" th:text="#{flashcard.empty.public.description}">Hãy quay lại sau để xem các flashcard công khai từ cộng đồng!</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <script th:src="@{/js/nav.js}"></script>
+  <script th:inline="javascript">
+    // Set i18n texts for JavaScript
+    window.i18nFlashcard = {
+      save: /*[[#{flashcard.save}]]*/ 'Lưu',
+      saved: /*[[#{flashcard.saved}]]*/ 'Đã lưu'
+    };
+  </script>
+  <script th:src="@{/js/flashcard-list.js}"></script>
+</body>
+</html>
+

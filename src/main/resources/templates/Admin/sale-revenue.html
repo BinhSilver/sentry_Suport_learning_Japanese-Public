@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{sale.revenueTitle} + ' - Sentry'">Xem Doanh thu - Sentry</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/indexstyle.css}">
+    <link rel="stylesheet" th:href="@{/css/admindashboard.css}">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/adminnav.css}" rel="stylesheet" />
+    <link th:href="@{/css/admin/sale-management.css}" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <meta name="_csrf" th:content="${_csrf.token}" />
+</head>
+<body class="bg-gray-900">
+    <!-- Include admin navigation -->
+    <div th:replace="Admin/navofadmin.html :: nav"></div>
+
+    <!-- Hidden CSRF token for AJAX requests -->
+    <input type="hidden" name="_csrf" th:value="${_csrf.token}" id="csrf-token" />
+
+    <div class="container-fluid mx-auto px-6 py-6 max-w-screen-2xl">
+
+        <!-- Success/Error Messages -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Page Title -->
+        <h1 class="text-3xl font-bold text-white mb-6" th:text="#{sale.revenueTitle}">Xem Doanh thu</h1>
+
+        <!-- Revenue Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card stat-card-revenue">
+                <div class="stat-header">
+                    <div class="stat-icon stat-icon-revenue">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title" th:text="#{sale.totalRevenue}">Tổng doanh thu</div>
+                        <div class="stat-value" id="totalRevenue">Loading...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card stat-card-premium">
+                <div class="stat-header">
+                    <div class="stat-icon stat-icon-premium">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title" th:text="#{sale.premiumThisMonth}">Premium tháng này</div>
+                        <div class="stat-value" id="premiumThisMonth">Loading...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Payment Status Stats -->
+            <div class="stat-card stat-card-success">
+                <div class="stat-header">
+                    <div class="stat-icon stat-icon-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title" th:text="#{sale.successfulPayments}">Giao dịch thành công</div>
+                        <div class="stat-value" id="successfulPayments">Loading...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card stat-card-failed">
+                <div class="stat-header">
+                    <div class="stat-icon stat-icon-failed">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title" th:text="#{sale.failedPayments}">Giao dịch thất bại</div>
+                        <div class="stat-value" id="failedPayments">Loading...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card stat-card-pending">
+                <div class="stat-header">
+                    <div class="stat-icon stat-icon-pending">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title" th:text="#{sale.pendingPayments}">Đang xử lý</div>
+                        <div class="stat-value" id="pendingPayments">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h2 class="chart-title" th:text="#{sale.revenueChart}">Biểu đồ Doanh thu</h2>
+                <select id="revenueTimePeriod" class="chart-select">
+                    <option value="month" selected th:text="#{sale.byMonth}">Theo tháng</option>
+                    <option value="year" th:text="#{sale.byYear}">Theo năm</option>
+                </select>
+            </div>
+            <canvas id="revenueGrowthChart" style="max-height: 400px;"></canvas>
+        </div>
+
+
+        <!-- Premium Plans Management Section -->
+        <div class="bg-black/30 backdrop-blur-sm border border-white/10 p-6 rounded-xl shadow-xl">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-white" th:text="#{sale.planManagement}">Quản lý Premium Plans</h2>
+                <button type="button" class="btn-create" data-bs-toggle="modal" data-bs-target="#planModal" onclick="openCreateModal()" th:text="#{sale.createPlan}">
+                    + Tạo mới Plan
+                </button>
+            </div>
+
+            <!-- Plans Table -->
+            <div class="overflow-x-auto">
+                <table class="plan-table">
+                    <thead>
+                        <tr>
+                            <th th:text="#{sale.planId}">ID</th>
+                            <th th:text="#{sale.planName}">Tên Plan</th>
+                            <th th:text="#{sale.price}">Giá (VNĐ)</th>
+                            <th th:text="#{sale.duration}">Thời hạn (tháng)</th>
+                            <th th:text="#{sale.description}">Mô tả</th>
+                            <th th:text="#{sale.actions}">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(plans)}">
+                            <td colspan="6" class="text-center text-slate-400 py-8" th:text="#{sale.noPlans}">
+                                Chưa có premium plan nào. Hãy tạo plan đầu tiên!
+                            </td>
+                        </tr>
+                        <tr th:each="plan : ${plans}">
+                            <td th:text="${plan.planID}"></td>
+                            <td th:text="${plan.planName}"></td>
+                            <td th:text="${#numbers.formatDecimal(plan.price, 1, 'COMMA', 2, 'POINT')} + ' ' + #{premium.priceUnit}"></td>
+                            <td th:text="${plan.durationInMonths}"></td>
+                            <td th:text="${plan.description ?: 'N/A'}"></td>
+                            <td>
+                                <div class="flex gap-2">
+                                    <button type="button" class="btn-action btn-edit" 
+                                            th:onclick="'openEditModal(' + ${plan.planID} + ')'"
+                                            th:text="#{sale.edit}">
+                                        Sửa
+                                    </button>
+                                    <button type="button" class="btn-action btn-delete" 
+                                            th:onclick="'deletePlan(' + ${plan.planID} + ')'"
+                                            th:text="#{sale.delete}">
+                                        Xóa
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="mt-4 flex justify-center gap-2" th:if="${totalPages > 1}">
+                <a th:href="@{/sale/revenue(page=${currentPage - 1})}"
+                   th:classappend="${currentPage == 0} ? 'pointer-events-none opacity-50' : ''"
+                   class="btn-action btn-edit"
+                   th:attr="disabled=${currentPage == 0}">
+                    <span th:text="#{pagination.previous}">Trước</span>
+                </a>
+                <span class="text-white px-4 py-2">
+                    <span th:text="#{pagination.page}">Trang</span> <span th:text="${currentPage + 1}">1</span> / <span th:text="${totalPages}">1</span>
+                </span>
+                <a th:href="@{/sale/revenue(page=${currentPage + 1})}"
+                   th:classappend="${currentPage >= totalPages - 1} ? 'pointer-events-none opacity-50' : ''"
+                   class="btn-action btn-edit"
+                   th:attr="disabled=${currentPage >= totalPages - 1}">
+                    <span th:text="#{pagination.next}">Sau</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plan Modal (Create/Edit) -->
+    <div class="modal fade" id="planModal" tabindex="-1" aria-labelledby="planModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header border-b border-white/10">
+                    <h5 class="modal-title text-white" id="planModalLabel" th:text="#{sale.createPlan}">Tạo mới Premium Plan</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="planForm" th:action="@{/sale/plans/create}" th:object="${planForm}" method="post">
+                    <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                    <input type="hidden" id="planId" name="planId" />
+                    <input type="hidden" id="currentPage" name="page" th:value="${currentPage}" />
+                    
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="planName" class="form-label" th:text="#{sale.planNameLabel} + ' ' + #{sale.required}">Tên Plan <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="planName" name="planName" 
+                                   th:field="*{planName}" required maxlength="100" />
+                            <div th:if="${#fields.hasErrors('planName')}" th:errors="*{planName}" class="text-danger"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="price" class="form-label" th:text="#{sale.priceLabel} + ' ' + #{sale.required}">Giá (VNĐ) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="price" name="price" 
+                                   th:field="*{price}" step="0.01" min="1000" required />
+                            <div th:if="${#fields.hasErrors('price')}" th:errors="*{price}" class="text-danger"></div>
+                            <small class="form-text text-muted">Giá tối thiểu: 1,000 VNĐ</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="durationInMonths" class="form-label" th:text="#{sale.durationLabel} + ' ' + #{sale.required}">Thời hạn (tháng) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="durationInMonths" name="durationInMonths" 
+                                   th:field="*{durationInMonths}" min="1" max="120" required />
+                            <div th:if="${#fields.hasErrors('durationInMonths')}" th:errors="*{durationInMonths}" class="text-danger"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label" th:text="#{sale.descriptionLabel}">Mô tả</label>
+                            <textarea class="form-control" id="description" name="description" 
+                                      th:field="*{description}" rows="3" maxlength="255"></textarea>
+                            <div th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="text-danger"></div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-t border-white/10">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" th:text="#{sale.cancel}">Hủy</button>
+                        <button type="submit" class="btn btn-primary" th:text="#{sale.save}">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- I18n data for JavaScript -->
+    <script th:inline="javascript">
+        window.i18n = {
+            sale: {
+                createPlan: /*[[#{sale.createPlan}]]*/ 'Tạo mới Premium Plan',
+                editPlan: /*[[#{sale.editPlan}]]*/ 'Chỉnh sửa Premium Plan',
+                confirmDelete: /*[[#{sale.confirmDelete}]]*/ 'Bạn có chắc chắn muốn xóa premium plan này?',
+                planNotFound: /*[[#{sale.planNotFound}]]*/ 'Không tìm thấy plan',
+                loadPlanError: /*[[#{sale.loadPlanError}]]*/ 'Lỗi khi tải thông tin plan: ',
+                noPermission: /*[[#{sale.noPermission}]]*/ 'Bạn không có quyền truy cập. Vui lòng đăng nhập lại.',
+                revenue: /*[[#{sale.revenue}]]*/ 'Doanh thu',
+                byMonth: /*[[#{sale.byMonth}]]*/ 'Theo tháng',
+                byYear: /*[[#{sale.byYear}]]*/ 'Theo năm',
+                noData: /*[[#{sale.noData}]]*/ 'Không có dữ liệu',
+                error: /*[[#{sale.error}]]*/ 'Lỗi'
+            }
+        };
+    </script>
+    <script th:src="@{/js/sale-revenue.js}"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Meeting - Sentry</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+
+    <link rel="stylesheet" th:href="@{/css/indexstyle.css}">
+    <link rel="stylesheet" th:href="@{/css/admindashboard.css}">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/adminnav.css}" rel="stylesheet" />
+
+    <!-- Daily.co iframe API -->
+    <script crossorigin src="https://unpkg.com/@daily-co/daily-js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+
+        .meeting-header {
+            position: fixed;
+            top: 60px; /* Below navigation bar */
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px 20px;
+            z-index: 10000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .meeting-header h1 {
+            color: white;
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .back-btn {
+            background: #FA9DC8;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #FF6B9D;
+        }
+
+
+        /* Override Daily.co styles for camera error message */
+        .jsx-9ef85770a31f9e5f.jsx-2868506603 {
+            transform: translateY(-460px) !important;
+            top: -460px !important;
+            margin-top: -460px !important;
+        }
+
+        /* Alternative selectors for camera error */
+        div[class*="haircheck"] {
+            transform: translateY(-460px) !important;
+        }
+
+        div[class*="device-error"] {
+            transform: translateY(-460px) !important;
+        }
+
+        div[class*="card"][class*="shadow-default"] {
+            transform: translateY(-460px) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="~{Home/nav :: nav}"></div>
+
+
+    <script>
+        // Get parameters from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomUrl = urlParams.get('roomUrl');
+        const token = urlParams.get('token');
+
+        let callFrame = null;
+
+        function goBack() {
+            if (confirm('Bạn có muốn rời khỏi cuộc họp?')) {
+                if (callFrame) {
+                    callFrame.leave();
+                }
+                window.location.href = '/videocall';
+            }
+        }
+
+        async function startMeeting() {
+            if (!roomUrl || !token) {
+                alert('Thiếu thông tin phòng họp hoặc token!');
+                window.location.href = '/videocall';
+                return;
+            }
+
+            try {
+
+                // Create call frame
+                callFrame = window.Daily.createFrame({
+                    url: roomUrl,
+                    token: token,
+                    showLeaveButton: true,
+                    showFullscreenButton: true,
+                    iframeStyle: {
+                        position: 'fixed',
+                        top: '110px', // Leave space for nav + header
+                        left: '0',
+                        width: '100vw',
+                        height: 'calc(100vh - 110px)',
+                        border: '0',
+                        zIndex: '1'
+                    }
+                });
+
+                // Inject CSS to override Daily.co styles
+                setTimeout(() => {
+                    try {
+                        const iframe = callFrame.iframe;
+                        if (iframe && iframe.contentDocument) {
+                            const style = iframe.contentDocument.createElement('style');
+                            style.textContent = `
+                                .jsx-9ef85770a31f9e5f.jsx-2868506603,
+                                div[class*="haircheck"],
+                                div[class*="device-error"],
+                                div[class*="card"][class*="shadow-default"] {
+                                    transform: translateY(-460px) !important;
+                                    top: -460px !important;
+                                    margin-top: -460px !important;
+                                    position: relative !important;
+                                }
+                            `;
+                            iframe.contentDocument.head.appendChild(style);
+                        }
+                    } catch (e) {
+                        console.log('Could not inject CSS into iframe:', e);
+                    }
+                }, 2000); // Wait 2 seconds for iframe to load
+
+                // Join the call
+                await callFrame.join();
+
+                // Handle events
+                callFrame.on('left-meeting', () => {
+                    console.log('Left meeting');
+                    window.location.href = '/videocall';
+                });
+
+                callFrame.on('error', (event) => {
+                    console.error('Meeting error:', event);
+                    alert('Lỗi cuộc họp: ' + event.errorMsg);
+                });
+
+            } catch (error) {
+                console.error('Failed to start meeting:', error);
+                alert('Không thể kết nối đến phòng họp: ' + error.message);
+                window.location.href = '/videocall';
+            }
+        }
+
+        // Start meeting when page loads
+        window.addEventListener('load', startMeeting);
+
+        // Handle page unload
+        window.addEventListener('beforeunload', () => {
+            if (callFrame) {
+                callFrame.leave();
+            }
+        });
+    </script>
+
+    <!-- Font Awesome for icons -->
+    <script src="https://kit.fontawesome.com/your-kit.js" crossorigin="anonymous"></script>
+
+    <!-- Scripts -->
+    <script th:src="@{/js/nav.js}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            const btn = document.getElementById('profileBtn');
+            const menu = document.getElementById('profileMenu');
+            if (btn && menu) {
+                btn.addEventListener('click', function(e){
+                    e.stopPropagation();
+                    menu.classList.toggle('show');
+                });
+                document.addEventListener('click', function(){
+                    if (menu.classList.contains('show')) menu.classList.remove('show');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

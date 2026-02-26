@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chi Tiết Kanji - <span th:text="${character}">字</span></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <style>
+    .kanji-detail-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    .kanji-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .kanji-character {
+      font-size: 8rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 1rem;
+    }
+    .kanji-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    .stroke-visual-card {
+      margin-bottom: 2rem;
+    }
+    .kanji-stroke-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+    }
+    #kanjiStrokeSvg {
+      width: 100%;
+      max-width: 420px;
+      height: 420px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .stroke-status {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+    .kanji-stroke-wrapper svg path {
+      fill: none;
+      stroke: #f97316;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      animation: stroke-draw 0.6s ease forwards;
+    }
+    .kanji-stroke-path {
+      stroke-dasharray: var(--stroke-length, 400);
+      stroke-dashoffset: var(--stroke-length, 400);
+    }
+    .kanji-stroke-wrapper svg text {
+      fill: #e2e8f0;
+      font-size: 10px;
+      pointer-events: none;
+    }
+    @keyframes stroke-draw {
+      from {
+        stroke-dashoffset: var(--stroke-length, 400);
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    @media (max-width: 768px) {
+      .kanji-info-grid {
+        grid-template-columns: 1fr;
+      }
+      #kanjiStrokeSvg {
+        max-width: 100%;
+        height: 320px;
+      }
+    }
+    .info-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .info-card h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #a5b4fc;
+      margin-bottom: 1rem;
+    }
+    .info-item {
+      margin-bottom: 0.75rem;
+    }
+    .info-label {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      margin-bottom: 0.25rem;
+    }
+    .info-value {
+      color: white;
+      font-size: 1rem;
+    }
+    .readings-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .reading-badge {
+      padding: 0.5rem 1rem;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 8px;
+      color: #a5b4fc;
+    }
+    .vocabulary-section {
+      margin-top: 2rem;
+    }
+    .vocab-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .vocab-item {
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .vocab-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <main class="kanji-detail-container">
+    <div class="kanji-header">
+      <div class="kanji-character" id="kanjiCharacter" th:text="${character}">字</div>
+    </div>
+
+    <div class="kanji-info-grid">
+      <div class="info-card">
+        <h3>Thông Tin Cơ Bản</h3>
+        <div class="info-item">
+          <div class="info-label">Số Nét</div>
+          <div class="info-value" id="strokeCount">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Bộ Thủ</div>
+          <div class="info-value" id="radical">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Thành Phần</div>
+          <div class="info-value" id="components">-</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>Đọc</h3>
+        <div class="info-item">
+          <div class="info-label">Kun-yomi (訓読み)</div>
+          <div class="readings-list" id="kunyomiList">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">On-yomi (音読み)</div>
+          <div class="readings-list" id="onyomiList">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Nghĩa</div>
+          <div class="info-value" id="meanings">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card stroke-visual-card">
+      <h3>Trật Tự Nét</h3>
+      <div class="kanji-stroke-wrapper">
+        <svg id="kanjiStrokeSvg" viewBox="0 0 109 109" aria-label="Kanji stroke order visualization"></svg>
+        <div class="stroke-status" id="strokeStatus">Đang tải nét...</div>
+      </div>
+    </div>
+
+    <div class="vocabulary-section">
+      <h3 style="color: #a5b4fc; margin-bottom: 1rem;">Từ Vựng Chứa Kanji Này</h3>
+      <div class="vocab-list" id="vocabList">
+        <div class="loading">Đang tải từ vựng...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <script th:src="@{/js/nav.js}"></script>
+  <script th:src="@{/js/kanji-detail.js}"></script>
+
+</body>
+</html>
+

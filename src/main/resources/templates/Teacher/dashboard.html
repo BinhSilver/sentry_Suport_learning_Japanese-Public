@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="#{teacher.dashboard.title}">Teacher Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/teacher/dashboard.css}" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Navigation -->
+<div th:replace="~{Home/nav :: nav}"></div>
+
+<main>
+    <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="dashboard-sidebar-card">
+                <div class="dashboard-sidebar-title" th:text="#{teacher.dashboard.menu}">Menu</div>
+                <nav class="dashboard-sidebar-nav">
+                    <a href="#courses" th:text="#{teacher.dashboard.existingCourses}">Existing Courses</a>
+                    <a th:href="@{/teacher/statistics}" th:text="#{teacher.dashboard.statistics}">Statistics</a>
+                    <a th:href="@{/courses/add}" th:text="#{teacher.dashboard.createCourse}">Create New Course</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <section class="dashboard-main">
+            <!-- Existing Courses -->
+            <div id="courses" class="dashboard-courses">
+                <div class="dashboard-courses-header">
+                    <h2 class="text-lg font-semibold" th:text="#{teacher.dashboard.existingCourses}">Existing Courses</h2>
+                    <a th:href="@{/courses/add}" class="btn btn-primary" style="font-size: 0.875rem;" th:text="#{teacher.dashboard.create}">Create</a>
+                </div>
+
+                <div th:if="${courses != null}" class="dashboard-courses-grid">
+                    <div th:each="c : ${courses}" class="dashboard-course-card">
+                        <div class="dashboard-course-title" th:text="${c.title}"></div>
+                        <div class="dashboard-course-description" th:text="${#strings.abbreviate(c.description, 90)}"></div>
+                        <div class="dashboard-course-actions">
+                            <a class="btn btn-secondary" style="font-size: 0.875rem;"
+                                th:href="@{'/teacher/course/edit/' + ${c.courseID}}" th:text="#{teacher.dashboard.edit}">Edit</a>
+
+                            <form th:action="@{'/teacher/course/delete/' + ${c.courseID}}" method="post" style="display: inline;">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                <button type="submit" class="btn" style="font-size: 0.875rem; background: #7e3131; color: white; border: none; cursor: pointer;"
+                                        th:onclick="'return confirm(\'' + #{teacher.dashboard.confirmDelete} + '\');'" th:text="#{teacher.dashboard.delete}">Delete</button>
+                            </form>
+
+                            <a class="btn" style="font-size: 0.875rem;"
+                                th:href="@{'/courses/detail/' + ${c.courseID}}" th:text="#{teacher.dashboard.view}">View</a>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(courses)}" class="text-sm text-slate-400" th:text="#{teacher.dashboard.noCourses}">No courses.</div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{Home/footer :: footer}"></div>
+
+<script th:src="@{/js/nav.js}"></script>
+</body>
+</html>

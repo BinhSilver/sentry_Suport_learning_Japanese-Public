@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - Sentry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/chat.css}" rel="stylesheet" />
+</head>
+<body class="chat-body">
+    <!-- Navigation -->
+    <div th:replace="~{Home/nav :: nav}"></div>
+
+    <main class="chat-page">
+        <div class="chat-container">
+            <!-- Sidebar - Conversations List -->
+            <aside class="chat-sidebar" id="chatSidebar">
+                <div class="chat-sidebar-header">
+                    <h2 th:text="#{chat.title}">Chat</h2>
+                </div>
+
+                <div class="chat-sidebar-search">
+                    <input type="text" id="searchConversations" th:placeholder="#{chat.searchPlaceholder}">
+                </div>
+
+                <div class="conversations-list" id="conversationsList">
+                    <div class="loading-indicator" th:text="#{chat.loadingConversations}">Loading conversations...</div>
+                </div>
+            </aside>
+
+            <!-- Main Chat Area -->
+            <section class="chat-main" id="chatMain">
+                <!-- Chat Header -->
+                <div class="chat-header" id="chatHeader" style="display: none;">
+                    <div class="chat-header-info">
+                        <button type="button" class="chat-header-back" id="backToConversations" th:aria-label="#{chat.backToConversations}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                        </button>
+                        <div class="chat-header-avatar" id="chatHeaderAvatar">
+                            <span id="chatHeaderAvatarText">U</span>
+                        </div>
+                        <div>
+                            <div class="chat-header-name" id="chatHeaderName" th:text="#{chat.emptyText}">Select a conversation to start</div>
+                            <div class="chat-header-status" id="chatHeaderStatus"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Messages Area -->
+                <div class="chat-messages" id="chatMessages">
+                    <div class="empty-state">
+                        <div class="empty-state-icon" th:text="#{chat.emptyIcon}">💬</div>
+                        <div class="empty-state-text" th:text="#{chat.emptyText}">Select a conversation to start</div>
+                        <div class="empty-state-subtext" th:text="#{chat.emptySubtext}">Please select a conversation from the left sidebar</div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                    <span id="typingText"></span>
+                </div>
+
+                <!-- Input Area -->
+                <div class="chat-input-container" id="chatInputContainer" style="display: none;">
+                    <div class="chat-input-wrapper">
+                        <textarea 
+                            class="chat-input" 
+                            id="messageInput" 
+                            placeholder="Nhập tin nhắn..."
+                            rows="1"></textarea>
+                        <button class="chat-send-btn" id="sendMessageBtn" type="button" th:aria-label="#{chat.sendMessage}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Hidden data from server -->
+    <input type="hidden" id="currentUserId" th:value="${currentUserId}">
+    <input type="hidden" id="selectedUserId" th:value="${otherUser?.userID}">
+    <input type="hidden" id="selectedConversationId" th:value="${conversationId}">
+    <div id="errorMessage" th:if="${error}" th:text="${error}" style="display: none;"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script th:src="@{/js/nav.js}"></script>
+    <script th:src="@{/js/chat.js}"></script>
+</body>
+</html>

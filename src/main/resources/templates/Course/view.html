@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${course.title} + ' — ' + #{course.view.titleSuffix}">Course View</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/course/course-detail.css}" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Navigation -->
+<div th:replace="~{Home/nav :: nav}"></div>
+
+<main class="max-w-4xl">
+    <div class="detail-header">
+        <a th:href="@{/teacher/dashboard}" class="detail-back-link" th:text="'◀ ' + #{course.view.back}">◀ Back to Dashboard</a>
+    </div>
+
+    <!-- Success Message -->
+    <div th:if="${param.success}" class="alert alert-success">
+        <span th:text="${param.success[0]}"></span>
+    </div>
+
+    <div class="detail-card">
+        <div class="detail-grid">
+            <div class="detail-image-container">
+                <img th:if="${course.imageUrl}" th:src="${course.imageUrl}" alt="cover" class="w-full h-full object-cover" />
+            </div>
+            <div class="detail-content">
+                <h1 class="detail-title" th:text="${course.title}"></h1>
+                <div class="detail-description" th:text="${course.description}"></div>
+                <div class="detail-badges">
+                    <span class="detail-badge" th:if="${course.isHidden}" th:text="#{course.view.hidden}">Hidden</span>
+                    <span class="detail-badge" th:if="${course.isSuggested}" th:text="#{course.view.suggested}">Suggested</span>
+                </div>
+                <div class="detail-actions">
+                    <a th:href="@{'/teacher/course/edit/' + ${course.courseID}}" class="btn btn-primary" th:text="#{course.view.edit}">Edit Course</a>
+                    <a th:href="@{'/courses/' + ${course.courseID} + '/lessons/manage'}" class="btn btn-secondary" th:text="#{course.view.manageLessons}">Manage Lessons</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Statistics for Teacher -->
+    <section class="stats-section">
+        <h2 class="section-title" th:text="#{course.view.statistics}">Course Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value" th:text="${enrolledCount != null ? enrolledCount : 0}">0</div>
+                <div class="stat-label" th:text="#{course.view.enrolledStudents}">Enrolled Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📚</div>
+                <div class="stat-value" th:text="${#lists.size(lessons)}">0</div>
+                <div class="stat-label" th:text="#{course.view.totalLessons}">Total Lessons</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" th:text="${completionRate != null ? completionRate + '%' : '0%'}">0%</div>
+                <div class="stat-label" th:text="#{course.view.avgCompletion}">Avg Completion Rate</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lessons Section -->
+    <section class="lessons-section">
+        <div class="lessons-header">
+            <h2 class="section-title" th:text="#{course.view.content}">Course Content</h2>
+            <a th:href="@{'/courses/' + ${course.courseID} + '/lessons/manage'}" class="btn btn-primary btn-sm" th:text="#{course.view.addManageLessons}">+ Add / Manage Lessons</a>
+        </div>
+
+        <div class="course-stats">
+            <span th:text="${#lists.size(lessons)} + ' ' + #{course.view.lessonsCount}"></span>
+        </div>
+
+        <div class="lessons-list">
+            <div th:each="l, iterStat : ${lessons}" class="lesson-item">
+                <div class="lesson-header" th:onclick="'toggleLesson(' + ${iterStat.index} + ')'">
+                    <div class="lesson-info">
+                        <div class="lesson-number" th:text="#{course.view.lessonNumber(${iterStat.count})}"></div>
+                        <div class="lesson-title-main" th:text="${l.title}"></div>
+                        <div class="lesson-meta">
+                            <span class="meta-item">
+                                <span th:text="${l.grammars != null ? #lists.size(l.grammars) : 0} + ' ' + #{course.view.grammar}"></span>
+                            </span>
+                            <span class="meta-item">
+                                <span th:text="${l.kanjis != null ? #lists.size(l.kanjis) : 0} + ' ' + #{course.view.kanji}"></span>
+                            </span>
+                            <span class="meta-item">
+                                <span th:text="${l.vocabularies != null ? #lists.size(l.vocabularies) : 0} + ' ' + #{course.view.vocab}"></span>
+                            </span>
+                            <span class="meta-item">
+                                <span th:text="${l.quizzes != null ? #lists.size(l.quizzes) : 0} + ' ' + #{course.view.quiz}"></span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="lesson-toggle">
+                        <svg class="toggle-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="lesson-content" th:id="'lesson-' + ${iterStat.index}">
+                    <div class="lesson-description" th:if="${l.description}" th:text="${l.description}"></div>
+
+                    <!-- Grammar Section -->
+                    <div class="content-section" th:if="${l.grammars != null && !#lists.isEmpty(l.grammars)}">
+                        <div class="section-header">
+                            <span class="section-name" th:text="#{course.view.grammarPoints}">Grammar Points</span>
+                        </div>
+                        <div class="content-items">
+                            <div th:each="g : ${l.grammars}" class="content-item">
+                                <span class="item-title" th:text="${g.title}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kanji Section -->
+                    <div class="content-section" th:if="${l.kanjis != null && !#lists.isEmpty(l.kanjis)}">
+                        <div class="section-header">
+                            <span class="section-name" th:text="#{course.view.kanji}">Kanji</span>
+                        </div>
+                        <div class="content-items">
+                            <div th:each="k : ${l.kanjis}" class="content-item">
+                                <span class="item-title kanji-char" th:text="${k.character}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vocabulary Section -->
+                    <div class="content-section" th:if="${l.vocabularies != null && !#lists.isEmpty(l.vocabularies)}">
+                        <div class="section-header">
+                            <span class="section-name" th:text="#{course.view.vocabulary}">Vocabulary</span>
+                        </div>
+                        <div class="content-items">
+                            <div th:each="v : ${l.vocabularies}" class="content-item">
+                                <span class="item-title" th:text="${v.word}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Section -->
+                    <div class="content-section" th:if="${l.quizzes != null && !#lists.isEmpty(l.quizzes)}">
+                        <div class="section-header">
+                            <span class="section-name" th:text="#{course.view.quizzes}">Quizzes</span>
+                        </div>
+                        <div class="content-items">
+                            <div th:each="q : ${l.quizzes}" class="content-item">
+                                <span class="item-title" th:text="${q.title}"></span>
+                                <a th:href="@{'/quiz/' + ${q.quizID}}" class="btn btn-sm btn-primary" style="margin-left: 1rem;" th:text="#{course.view.viewQuiz}">View Quiz</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Teacher Actions -->
+                    <div class="lesson-actions">
+                        <a th:href="@{'/courses/' + ${course.courseID} + '/lessons/' + ${l.lessonID} + '/detail'}" class="btn btn-primary" th:text="#{course.view.viewFullLesson}">View Full Lesson</a>
+                        <a th:href="@{'/courses/' + ${course.courseID} + '/lessons/manage'}" class="btn btn-secondary" th:text="#{course.view.editLesson}">Edit Lesson</a>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(lessons)}" class="empty-state">
+                <p th:text="#{course.view.noLessons}">No lessons yet.</p>
+                <a th:href="@{'/courses/' + ${course.courseID} + '/lessons/manage'}" class="btn btn-primary" th:text="#{course.view.createFirstLesson}">Create First Lesson</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{Home/footer :: footer}"></div>
+
+<script th:src="@{/js/nav.js}"></script>
+
+<script>
+    function toggleLesson(index) {
+        const content = document.getElementById('lesson-' + index);
+        const header = content.previousElementSibling;
+        const icon = header.querySelector('.toggle-icon');
+
+        if (content.classList.contains('expanded')) {
+            content.classList.remove('expanded');
+            icon.style.transform = 'rotate(0deg)';
+        } else {
+            content.classList.add('expanded');
+            icon.style.transform = 'rotate(180deg)';
+        }
+    }
+</script>
+
+<style>
+    /* Stats Section */
+    .stats-section {
+        margin: 2rem 0;
+        padding: 2rem;
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 1.5rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .stat-card {
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        background: rgba(30, 41, 59, 0.7);
+        border-color: rgba(255, 80, 120, 0.3);
+        transform: translateY(-4px);
+        box-shadow: 0 10px 30px rgba(255, 80, 120, 0.2);
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+</body>
+</html>

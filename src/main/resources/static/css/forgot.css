@@ -1,0 +1,345 @@
+/*==============================
+  FORGOT PASSWORD – SENTRY STYLE
+===============================*/
+:root {
+  --primary: #e11d48;
+  --primary-hover: #be123c;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --bg-dark: #0f172a;
+  --card-bg: rgba(255, 255, 255, 0.04);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --radius: 20px;
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+  --success-bg: #064e3b;
+  --success-border: #059669;
+  --success-text: #6ee7b7;
+  --error-bg: #450a0a;
+  --error-border: #991b1b;
+  --error-text: #fca5a5;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at top center, rgba(225, 29, 72, 0.12), transparent 80%),
+    linear-gradient(to bottom, #0f172a 0%, #020617 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+main {
+  width: 100%;
+  max-width: 520px;
+  text-align: center;
+}
+
+.hero-section {
+  margin-bottom: 2rem;
+}
+
+.hero-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.35rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-description {
+  font-size: 0.95rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.fp-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(24px);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 2.25rem 2rem;
+  animation: fadeIn 0.4s ease;
+}
+
+.fp-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.fp-step {
+  flex: 1;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--card-border);
+  color: var(--muted);
+}
+
+.fp-step.active {
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.fp-form {
+  text-align: left;
+  display: none;
+}
+
+.fp-form:first-of-type {
+  display: block;
+}
+
+.fp-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  margin-top: 0.5rem;
+}
+
+.fp-label span {
+  color: var(--primary);
+}
+
+.fp-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+
+.fp-input-wrapper i {
+  position: absolute;
+  left: 0.9rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+input[type="email"],
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 0.95rem;
+  transition: all 0.25s ease;
+}
+
+.fp-input-wrapper input {
+  padding-left: 2.6rem;
+}
+
+input::placeholder {
+  color: var(--muted);
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.2);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Show Password Checkbox */
+.show-password-checkbox {
+  margin: 0.5rem 0 1rem 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100%;
+  clear: both;
+}
+
+.show-password-checkbox label {
+  display: flex !important;
+  align-items: center !important;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--muted);
+  user-select: none;
+  transition: color 0.2s ease;
+  margin: 0;
+  padding: 0;
+}
+
+.show-password-checkbox label:hover {
+  color: var(--text);
+}
+
+.show-password-checkbox input[type="checkbox"] {
+  width: 18px !important;
+  height: 18px !important;
+  margin-right: 8px !important;
+  margin-left: 0 !important;
+  cursor: pointer;
+  accent-color: var(--primary);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.show-password-checkbox input[type="checkbox"]:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.show-password-checkbox span {
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.fp-hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 0.35rem;
+}
+
+.fp-email-mask {
+  color: #fff;
+  font-weight: 600;
+}
+
+.fp-policy {
+  margin: 0.75rem 0 0.25rem;
+  padding-left: 1.2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.fp-policy li {
+  margin-bottom: 0.25rem;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 0.9rem;
+  margin-top: 0.75rem;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 8px 20px rgba(225, 29, 72, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(225, 29, 72, 0.45);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-top-color: #fff;
+  animation: spin 0.6s linear infinite;
+  display: none;
+}
+
+.btn-primary.loading .btn-label {
+  opacity: 0.6;
+}
+
+.btn-primary.loading .btn-spinner {
+  display: inline-block;
+}
+
+.fp-msg {
+  margin-top: 0.9rem;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.fp-msg.show {
+  display: block;
+}
+
+.fp-msg.success {
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
+}
+
+.fp-msg.error {
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
+}
+
+.fp-navigation {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.fp-back-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color 0.2s ease;
+}
+
+.fp-back-link:hover {
+  color: #fff;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  main {
+    max-width: 360px;
+  }
+  .fp-card {
+    padding: 2rem 1.5rem;
+  }
+  .hero-title {
+    font-size: 1.7rem;
+  }
+}

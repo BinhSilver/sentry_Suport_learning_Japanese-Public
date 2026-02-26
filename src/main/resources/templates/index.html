@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="#{app.title}">Sentry — Japanese Learning Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <link th:href="@{/css/index.css}" rel="stylesheet" />
+  <link th:href="@{/css/course/browse.css}" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <!-- AI Chat Box -->
+  <div th:replace="~{Home/chatbox :: chatbox}"></div>
+
+  <!-- AI Chat Box Script -->
+  <script>
+    // Define functions for chat box
+    window.testChatToggle = function() {
+        const container = document.getElementById('aiChatContainer');
+        if (container) {
+            const currentDisplay = container.style.display;
+            console.log('TEST TOGGLE: Before - display:', currentDisplay);
+            container.style.display = currentDisplay === 'none' ? 'flex' : 'none';
+            console.log('TEST TOGGLE: After - display:', container.style.display);
+            alert('Chat container toggled! Check console for details.');
+        } else {
+            alert('Container not found!');
+        }
+    };
+
+    window.toggleChatBox = function() {
+        const container = document.getElementById('aiChatContainer');
+        if (container) {
+            const currentDisplay = container.style.display;
+            container.style.display = currentDisplay === 'none' ? 'flex' : 'none';
+            console.log('Main button: toggled container, now display:', container.style.display);
+        } else {
+            console.log('Container not found for main button');
+        }
+    };
+
+    // Chat functionality
+    window.isTyping = false;
+
+    window.addMessage = function(content, type) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `mb-3 ${type === 'user' ? 'text-right' : 'text-left'}`;
+        messageDiv.style.cssText = type === 'user'
+            ? 'display: flex; justify-content: flex-end; margin-bottom: 12px;'
+            : 'display: flex; justify-content: flex-start; margin-bottom: 12px;';
+
+        const messageBubble = document.createElement('div');
+        if (type === 'user') {
+            messageBubble.style.cssText = `
+                display: inline-block;
+                max-width: 80%;
+                padding: 8px 12px;
+                background: radial-gradient(ellipse at top right, rgb(230 57 57), #000000e8 50%);
+                color: white;
+                border-radius: 18px 18px 4px 18px;
+                margin-bottom: 8px;
+                font-size: 14px;
+                word-wrap: break-word;
+            `;
+            messageBubble.innerHTML = `<b>Bạn:</b> ${content}`;
+        } else if (type === 'error') {
+            messageBubble.style.cssText = `
+                display: inline-block;
+                max-width: 80%;
+                padding: 8px 12px;
+                background-color: #dc3545;
+                color: white;
+                border-radius: 18px 18px 18px 4px;
+                margin-bottom: 8px;
+                font-size: 14px;
+            `;
+            messageBubble.textContent = content;
+        } else {
+            // AI message
+            messageBubble.style.cssText = `
+                display: inline-block;
+                max-width: 80%;
+                padding: 8px 12px;
+                background: radial-gradient(ellipse at top right, rgb(230 57 57), #000000e8 50%);
+                color: white;
+                border-radius: 18px 18px 18px 4px;
+                margin-bottom: 8px;
+                font-size: 14px;
+                border: 1px solid #374151;
+                box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            `;
+            messageBubble.innerHTML = `<b>AI:</b> ${content}`;
+        }
+
+        messageDiv.appendChild(messageBubble);
+        const messagesContainer = document.getElementById('aiChatMessages');
+        messagesContainer.appendChild(messageDiv);
+        window.scrollToBottom();
+    };
+
+    window.scrollToBottom = function() {
+        const messagesContainer = document.getElementById('aiChatMessages');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    };
+
+    window.sendMessage = function() {
+        const inputField = document.getElementById('aiChatInput');
+        const message = inputField.value.trim();
+        if (!message || window.isTyping) return;
+
+        window.addMessage(message, 'user');
+        inputField.value = '';
+        window.processMessage(message);
+    };
+
+    window.processMessage = function(message) {
+        window.isTyping = true;
+        window.addMessage(window.chatboxI18n.typing, 'ai');
+
+        try {
+            // Validate question type
+            if (!window.isValidQuestion(message)) {
+                window.removeTypingMessage();
+                window.addMessage('Câu hỏi không hợp lệ. Vui lòng hỏi về khóa học hoặc tiếng Nhật.', 'error');
+                return;
+            }
+
+            window.callAI(message);
+
+        } catch (error) {
+            window.removeTypingMessage();
+            window.addMessage('Lỗi kết nối. Vui lòng kiểm tra internet.', 'error');
+        } finally {
+            window.isTyping = false;
+        }
+    };
+
+    window.isValidQuestion = function(message) {
+        // Check if question is about courses or Japanese language
+        const courseKeywords = ['khóa học', 'course', 'lesson', 'class', 'study', 'học'];
+        const japaneseKeywords = ['japanese', 'tiếng nhật', 'nihongo', 'kanji', 'hiragana', 'katakana', 'jlpt', 'n5', 'n4', 'n3', 'n2', 'n1', 'phó từ', 'trợ từ', 'ngữ pháp', 'grammar', 'từ vựng', 'vocabulary', 'câu', 'sentence', 'động từ', 'verb', 'tính từ', 'adjective', 'câu hỏi', 'question', 'trả lời', 'answer','nghĩa'];
+
+        const lowerMessage = message.toLowerCase();
+        const hasCourseKeywords = courseKeywords.some(keyword => lowerMessage.includes(keyword));
+        const hasJapaneseKeywords = japaneseKeywords.some(keyword => lowerMessage.includes(keyword));
+
+        // Check for Japanese characters (Hiragana, Katakana, Kanji)
+        const hasJapaneseCharacters = /[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9faf]/.test(message);
+
+        return hasCourseKeywords || hasJapaneseKeywords || hasJapaneseCharacters;
+    };
+
+    window.callAI = function(message) {
+        // Xác định ngôn ngữ người dùng hiện tại
+        const currentLang = document.documentElement.lang || 'en';
+        const isVietnamese = currentLang === 'vi' || currentLang.startsWith('vi');
+
+        // Tạo prompt với ngôn ngữ người dùng
+        const userLanguage = isVietnamese ? 'tiếng Việt' : 'English';
+        const systemPrompt = `Bạn là trợ lý AI học tiếng Nhật Sentry.
+Ngôn ngữ người dùng hiện tại: ${userLanguage}.
+Hãy trả lời BẰNG ${userLanguage.toUpperCase()}.
+
+Nếu hỏi "X trong tiếng Nhật là gì?" hoặc "X bằng tiếng Nhật là gì?" thì trả lời từ/cụm từ tiếng Nhật kèm nghĩa bằng ${userLanguage}.
+Ví dụ: "Đồ ăn trong tiếng Nhật là たべもの (tabemono) - có nghĩa là đồ ăn, thức ăn." (cho tiếng Việt)
+hoặc: "Food in Japanese is たべもの (tabemono) - meaning food, meal." (cho English)
+
+Nếu hỏi về món ăn Nhật thì liệt kê các món kèm giải thích bằng ${userLanguage}.
+Trả lời ngắn gọn và chính xác.`;
+
+        fetch('/api/ai/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]')?.getAttribute('content')
+            },
+            body: JSON.stringify({
+                message: systemPrompt + '\n\nCâu hỏi của người dùng: ' + message,
+                jlptLevel: 'N3',
+                userLanguage: currentLang
+            })
+        })
+        .then(async response => {
+            // ✅ Check response status trước khi parse JSON
+            if (response.status === 403) {
+                const errorData = await response.json();
+                window.removeTypingMessage();
+                window.addMessage('🔑 ' + (errorData.error || 'Bạn cần nâng cấp lên Premium để sử dụng tính năng AI Chatbot'), 'error');
+                return; // Chỉ hiển thị message, không redirect
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (!data) return; // Đã xử lý 403 ở trên
+            window.removeTypingMessage();
+            if (data.success) {
+                window.addMessage(data.response, 'ai');
+            } else {
+                window.addMessage(data.error || 'Có lỗi xảy ra. Vui lòng thử lại.', 'error');
+            }
+        })
+        .catch(error => {
+            window.removeTypingMessage();
+            window.addMessage('Lỗi kết nối. Vui lòng kiểm tra internet.', 'error');
+        });
+    };
+
+    window.removeTypingMessage = function() {
+        const messages = document.getElementById('aiChatMessages').querySelectorAll('.text-left');
+        messages.forEach(msg => {
+            if (msg.textContent.includes(window.chatboxI18n.typing)) {
+                msg.remove();
+            }
+        });
+    };
+
+    // Sample question function
+    window.sendSampleQuestion = function() {
+        document.getElementById("aiChatInput").value = window.chatboxI18n.sampleQuestion;
+        window.sendMessage();
+    };
+
+    // Initialize event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        // Send button click
+        const sendBtn = document.getElementById('aiChatSend');
+        if (sendBtn) {
+            sendBtn.addEventListener('click', window.sendMessage);
+        }
+
+        // Input enter key
+        const inputField = document.getElementById('aiChatInput');
+        if (inputField) {
+            inputField.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    window.sendMessage();
+                }
+            });
+        }
+
+        // Close button
+        const closeBtn = document.getElementById('aiChatboxClose');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', window.toggleChatBox);
+        }
+    });
+  </script>
+
+  <!-- Main -->
+  <main id="home">
+    <section class="main-content">
+      <!-- HERO -->
+      <section class="hero-section">
+        <div class="hero-content">
+          <h1 class="hero-title" th:text="#{hero.title}">Master Japanese with Sentry</h1>
+          <p class="hero-description" th:text="#{hero.description}">Immersive lessons, daily kanji, smart quizzes, and a powerful Teacher Dashboard — all in a minimalist, cinematic interface.</p>
+          <div class="hero-buttons">
+            <a th:href="@{/courses/browse}" class="hero-button hero-button-primary" th:text="#{hero.startNow}">Learn Now</a>
+            <a th:href="@{/courses/browse}" class="hero-button hero-button-secondary" th:text="#{courses.viewDetails}">View Courses</a>
+          </div>
+        </div>
+        <div class="hero-overlay"></div>
+      </section>
+
+      <!-- COURSES (Suggested for guests, All for logged-in) -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-bold">
+            <span th:text="${showAllCourses} ? #{courses.allCourses} : #{courses.recommendedCourses}"></span>
+          </h2>
+          <a th:href="@{/courses/browse}" class="btn btn-secondary" th:text="#{courses.browseAll}">Browse all</a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div th:each="course : ${courses}" class="course-card">
+            <div class="course-card-image">
+              <img th:if="${course.imageUrl}" th:src="${course.imageUrl}" alt="cover" class="w-full h-full object-cover"/>
+              <img th:unless="${course.imageUrl}" src="/images/course1.jpg" alt="cover" class="w-full h-full object-cover"/>
+            </div>
+            <div class="course-card-content">
+              <div class="course-card-title" th:text="${course.title}">Course title</div>
+              <div class="course-card-description" th:text="${course.description}">Description</div>
+
+              <!-- Course Stats -->
+              <div class="course-card-stats">
+                <div class="stat-item">
+                  <span class="stat-icon">⭐</span>
+                  <span class="stat-value" th:text="${course.averageRating != null ? #numbers.formatDecimal(course.averageRating, 1, 1) : '0.0'}">0.0</span>
+                  <span class="stat-label">đánh giá</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-icon">👥</span>
+                  <span class="stat-value" th:text="${course.enrollmentCount != null ? course.enrollmentCount : 0}">0</span>
+                  <span class="stat-label">học viên</span>
+                </div>
+              </div>
+
+              <div class="course-card-action">
+                <a class="btn btn-primary" th:href="@{'/courses/detail/' + ${course.courseID}}" th:text="#{courses.viewDetails}">Xem</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(courses)}" class="text-slate-500 text-sm text-center py-8" th:text="#{courses.noCourses}">
+          No courses available.
+        </div>
+      </section>
+
+      <!-- FEATURE GRID -->
+      <section class="feature-section">
+        <div class="feature-card">
+          <h3 class="feature-title" th:text="#{home.feature.interactiveLessons}">Interactive Lessons</h3>
+          <p class="feature-description" th:text="#{home.feature.lessonsDesc}">Study vocabulary, grammar, and culture with guided tabs (vocab/kanji/grammar).</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="feature-title" th:text="#{home.feature.smartQuizzes}">Smart Quizzes</h3>
+          <p class="feature-description" th:text="#{home.feature.quizzesDesc}">Timed MCQs inside each course & lesson with instant scoring and explanations.</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="feature-title" th:text="#{home.feature.teacherDashboard}">Teacher Dashboard</h3>
+          <p class="feature-description" th:text="#{home.feature.dashboardDesc}">CRUD Courses, Lessons, Quizzes; monitor students and progress analytics.</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="feature-title" th:text="#{home.feature.dailyKanji}">Daily Kanji</h3>
+          <p class="feature-description" th:text="#{home.feature.kanjiDesc}">A kanji a day with readings, meaning, and stroke count visuals.</p>
+        </div>
+      </section>
+
+      <!-- PREMIUM PROMO -->
+      <section class="premium-section">
+        <h2 class="premium-title" th:text="#{home.premium.title}">Unlock Premium Experience</h2>
+        <p class="premium-description" th:text="#{home.premium.description}">Daily kanji reminders, spaced repetition flashcards, advanced analytics, and priority support — designed for serious learners and teachers.</p>
+        <a href="#premium" class="premium-button" th:text="#{home.premium.upgrade}">Upgrade to Premium</a>
+      </section>
+
+      <!-- INTRO / ABOUT -->
+      <section class="about-section">
+        <h2 class="about-title" th:text="#{home.about.title}">About Sentry</h2>
+        <p class="about-description" th:text="#{home.about.description}">Sentry bridges interactive technology with authentic Japanese learning. From beginner to advanced (N5–N1), our content and tools adapt to your pace. Teachers get a full dashboard to create and manage courses, lessons, and quizzes seamlessly.</p>
+      </section>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <!-- Hidden data from server -->
+  <input type="hidden" id="currentUserId" th:value="${currentUserId}" th:if="${currentUserId != null}">
+
+  <!-- WebSocket libraries for real-time unread count updates (only for authenticated users) -->
+  <div sec:authorize="isAuthenticated()">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  </div>
+
+  <script th:src="@{/js/nav.js}"></script>
+  <script th:inline="javascript">
+      /*<![CDATA[*/
+      const i18n = {
+          viewDetails: /*[[#{course.viewDetails}]]*/ 'Xem chi tiết',
+          noResults:   /*[[#{search.noResults}]]*/ 'Không tìm thấy khóa học nào.'
+      };
+      /*]]>*/
+  </script>
+
+  <!-- Course Search Script -->
+  <script th:src="@{/js/course-search.js}"></script>
+</body>
+</html>

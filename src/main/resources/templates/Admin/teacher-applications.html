@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{teacher.applications.title} + ' - Sentry'">Quản lý đơn đăng ký giáo viên - Sentry</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/indexstyle.css}">
+    <link rel="stylesheet" th:href="@{/css/admindashboard.css}">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/adminnav.css}" rel="stylesheet" />
+    <link th:href="@{/css/teacher-applications.css}" rel="stylesheet" />
+    <style>
+        /* Override Bootstrap table styles for dark theme */
+        .table-container .table tbody tr {
+            background-color: transparent !important;
+        }
+        .table-container .table tbody tr:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.02) !important;
+        }
+        .table-container .table tbody td {
+            background-color: transparent !important;
+            color: #e2e8f0 !important;
+        }
+        .table-container .table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        .table-container .table tbody tr:hover td {
+            background-color: transparent !important;
+        }
+    </style>
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+    <!-- i18n data for JavaScript -->
+    <script th:inline="javascript">
+        window.i18nData = {
+            "teacher.applications.confirm.approve": /*[[#{teacher.applications.confirm.approve}]]*/ "",
+            "teacher.applications.success.approve": /*[[#{teacher.applications.success.approve}]]*/ "",
+            "teacher.applications.error.action": /*[[#{teacher.applications.error.action}]]*/ "",
+            "teacher.applications.error.server": /*[[#{teacher.applications.error.server}]]*/ "",
+            "teacher.applications.error.reason.required": /*[[#{teacher.applications.error.reason.required}]]*/ "",
+            "teacher.applications.success.reject": /*[[#{teacher.applications.success.reject}]]*/ "",
+            "teacher.applications.filter.all": /*[[#{teacher.applications.filter.all}]]*/ "",
+            "teacher.applications.filter.pending": /*[[#{teacher.applications.filter.pending}]]*/ "",
+            "teacher.applications.filter.approved": /*[[#{teacher.applications.filter.approved}]]*/ "",
+            "teacher.applications.filter.rejected": /*[[#{teacher.applications.filter.rejected}]]*/ "",
+            "teacher.applications.view.pdf": /*[[#{teacher.applications.view.pdf}]]*/ "",
+            "teacher.applications.history.title": /*[[#{teacher.applications.history.title}]]*/ "",
+            "teacher.applications.history.loading": /*[[#{teacher.applications.history.loading}]]*/ "",
+            "teacher.applications.history.empty": /*[[#{teacher.applications.history.empty}]]*/ "",
+            "teacher.applications.history.close": /*[[#{teacher.applications.history.close}]]*/ "",
+            "teacher.applications.history.table.version": /*[[#{teacher.applications.history.table.version}]]*/ "",
+            "teacher.applications.history.table.status": /*[[#{teacher.applications.history.table.status}]]*/ "",
+            "teacher.applications.history.table.submittedAt": /*[[#{teacher.applications.history.table.submittedAt}]]*/ "",
+            "teacher.applications.history.table.reviewedBy": /*[[#{teacher.applications.history.table.reviewedBy}]]*/ "",
+            "teacher.applications.history.table.reviewedAt": /*[[#{teacher.applications.history.table.reviewedAt}]]*/ "",
+            "teacher.applications.history.table.rejectionReason": /*[[#{teacher.applications.history.table.rejectionReason}]]*/ "",
+            "teacher.applications.history.table.certificate": /*[[#{teacher.applications.history.table.certificate}]]*/ "",
+            "teacher.applications.history.button": /*[[#{teacher.applications.history.button}]]*/ "",
+            "teacher.applications.history.button.title": /*[[#{teacher.applications.history.button.title}]]*/ ""
+        };
+    </script>
+</head>
+<body class="bg-gray-900">
+    <!-- Include admin navigation -->
+    <div th:replace="Admin/navofadmin.html :: nav"></div>
+
+    <div class="container-fluid" style="padding-top: 2rem; padding-bottom: 2rem; max-width: 1200px; margin: 0 auto;">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="h3 mb-0" style="color: #e2e8f0; font-weight: 600;" th:text="#{teacher.applications.title}">Quản lý đơn đăng ký giáo viên</h1>
+                </div>
+
+                <!-- Success/Error Messages -->
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert" style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2); color: #86efac; border-radius: 0.5rem;">
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" style="filter: invert(1);"></button>
+                </div>
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #fca5a5; border-radius: 0.5rem;">
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" style="filter: invert(1);"></button>
+                </div>
+
+                <!-- Applications List -->
+                <div th:if="${hasApplications}" class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th th:text="#{teacher.applications.table.no}">STT</th>
+                                <th th:text="#{teacher.applications.table.fullName}">Họ tên</th>
+                                <th th:text="#{teacher.applications.table.email}">Email</th>
+                                <th th:text="#{teacher.applications.table.phone}">Số điện thoại</th>
+                                <th th:text="#{teacher.applications.table.japaneseLevel}">Trình độ tiếng Nhật</th>
+                                <th th:text="#{teacher.applications.table.submittedAt}">Thời gian nộp</th>
+                                <th th:text="#{teacher.applications.table.certificate}">Chứng chỉ</th>
+                                <th th:text="#{teacher.applications.table.actions}">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="app, iterStat : ${applications}" th:if="${app != null}">
+                                <td th:text="${iterStat.count}">1</td>
+                                <td th:text="${app.fullName != null ? app.fullName : 'N/A'}">Nguyễn Văn A</td>
+                                <td th:text="${app.email != null ? app.email : 'N/A'}">user@example.com</td>
+                                <td th:text="${app.phoneNumber != null ? app.phoneNumber : 'N/A'}">N/A</td>
+                                <td th:text="${app.japaneseLevel != null ? app.japaneseLevel : 'N/A'}">N/A</td>
+                                <td th:text="${app.submittedAt != null ? #temporals.format(app.submittedAt, 'dd/MM/yyyy HH:mm') : 'N/A'}">01/01/2024 10:00</td>
+                                <td>
+                                    <a th:if="${app.certificateURL != null and !app.certificateURL.isEmpty()}" 
+                                       th:href="${app.certificateURL}" target="_blank" 
+                                       class="btn-view-pdf">
+                                        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd"/>
+                                        </svg>
+                                        <span th:text="#{teacher.applications.view.pdf}">Xem PDF</span>
+                                    </a>
+                                    <span th:if="${app.certificateURL == null or app.certificateURL.isEmpty()}" style="color: #64748b;">N/A</span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button type="button" 
+                                                class="btn-history"
+                                                th:if="${app.userId != null}"
+                                                th:data-user-id="${app.userId}"
+                                                th:data-full-name="${app.fullName != null ? app.fullName : 'N/A'}"
+                                                onclick="showHistoryModal(this.dataset.userId, this.dataset.fullName)"
+                                                th:title="#{teacher.applications.history.button.title}">
+                                            <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                                            </svg>
+                                            <span th:text="#{teacher.applications.history.button}">Lịch sử</span>
+                                        </button>
+                                        <button type="button" 
+                                                class="btn-approve"
+                                                th:if="${app.applicationId != null}"
+                                                th:onclick="'approveApplication(' + ${app.applicationId} + ')'">
+                                            <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                            </svg>
+                                            <span th:text="#{teacher.applications.action.approve}">Duyệt</span>
+                                        </button>
+                                        <button type="button" 
+                                                class="btn-reject"
+                                                th:if="${app.applicationId != null}"
+                                                th:onclick="'showRejectModal(' + ${app.applicationId} + ')'">
+                                            <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                            </svg>
+                                            <span th:text="#{teacher.applications.action.reject}">Từ chối</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div th:if="${!hasApplications}" class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="empty-state-icon">
+                        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <p style="color: #94a3b8;" th:text="#{teacher.applications.empty}">Không có đơn đăng ký nào đang chờ duyệt</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div id="rejectModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 class="modal-title" th:text="#{teacher.applications.reject.title}">Từ chối đơn đăng ký</h3>
+            <p class="modal-desc" th:text="#{teacher.applications.reject.description}">Vui lòng nhập lý do từ chối:</p>
+            <form id="rejectForm">
+                <input type="hidden" id="rejectApplicationId" name="applicationId" />
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div class="mb-3">
+                    <label for="rejectionReason" class="form-label" th:text="#{teacher.applications.reject.reason.label}">Lý do từ chối *</label>
+                    <textarea id="rejectionReason" 
+                              name="rejectionReason" 
+                              class="form-control" 
+                              rows="4" 
+                              required
+                              th:placeholder="#{teacher.applications.reject.reason.placeholder}"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeRejectModal()" th:text="#{teacher.applications.reject.cancel}">Hủy</button>
+                    <button type="submit" class="btn btn-delete" th:text="#{teacher.applications.reject.confirm}">Xác nhận từ chối</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="modal-overlay">
+        <div class="modal-box modal-box-large">
+            <div class="modal-header">
+                <h3 class="modal-title" id="historyModalTitle" th:text="#{teacher.applications.history.title}">Application History</h3>
+                <button type="button" class="modal-close" onclick="closeHistoryModal()">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="historyLoading" class="history-loading">
+                    <div class="loading-spinner"></div>
+                    <p th:text="#{teacher.applications.history.loading}">Đang tải lịch sử...</p>
+                </div>
+                <div id="historyContent" class="history-content" style="display: none;">
+                    <div id="historyEmpty" class="history-empty" style="display: none;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <p th:text="#{teacher.applications.history.empty}">No previous applications.</p>
+                    </div>
+                    <div class="history-table-wrapper">
+                        <table class="history-table" id="historyTable">
+                            <thead>
+                                <tr>
+                                    <th th:text="#{teacher.applications.history.table.version}">Version</th>
+                                    <th th:text="#{teacher.applications.history.table.status}">Status</th>
+                                    <th th:text="#{teacher.applications.history.table.submittedAt}">Submitted At</th>
+                                    <th th:text="#{teacher.applications.history.table.reviewedBy}">Reviewed By</th>
+                                    <th th:text="#{teacher.applications.history.table.reviewedAt}">Reviewed At</th>
+                                    <th th:text="#{teacher.applications.history.table.rejectionReason}">Rejection Reason</th>
+                                    <th th:text="#{teacher.applications.history.table.certificate}">Certificate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="closeHistoryModal()" th:text="#{teacher.applications.history.close}">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/teacher-applications.js}"></script>
+</body>
+</html>
+

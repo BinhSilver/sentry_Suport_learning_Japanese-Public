@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="#{teacher.statistics.title}">Course Statistics - Teacher Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/teacher/dashboard.css}" rel="stylesheet" />
+    <link th:href="@{/css/teacher/statistics.css}" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Navigation -->
+<div th:replace="~{Home/nav :: nav}"></div>
+
+<main>
+    <div class="dashboard-grid">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="dashboard-sidebar-card">
+                <div class="dashboard-sidebar-title" th:text="#{teacher.dashboard.menu}">Menu</div>
+                <nav class="dashboard-sidebar-nav">
+                    <a th:href="@{/teacher/dashboard}" th:text="#{teacher.dashboard.overview}">Overview</a>
+                    <a th:href="@{/teacher/statistics}" class="active" th:text="#{teacher.dashboard.statistics}">Statistics</a>
+                    <a th:href="@{/courses/add}" th:text="#{teacher.dashboard.createCourse}">Create New Course</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <section class="dashboard-main">
+            <!-- Header -->
+            <div class="dashboard-section-header">
+                <h2 th:text="#{teacher.statistics.header}">Course Statistics</h2>
+                <p class="dashboard-section-subtitle" th:text="#{teacher.statistics.description}">View detailed statistics for your courses</p>
+            </div>
+
+            <!-- Course Selector Card -->
+            <div class="course-selector-card">
+                <div class="course-selector-header">
+                    <div class="course-selector-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="course-selector-title" th:text="#{teacher.statistics.selectCourse}">Select a Course</h3>
+                        <p class="course-selector-subtitle">Chọn khóa học để xem thống kê chi tiết</p>
+                    </div>
+                </div>
+                <div class="course-selector-body">
+                    <div class="select-wrapper">
+                        <svg class="select-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <select id="courseSelect" class="course-select">
+                            <option value="" th:text="#{teacher.statistics.chooseCourse}">-- Chọn một khóa học --</option>
+                            <option th:each="course : ${courses}" 
+                                    th:value="${course.courseID}" 
+                                    th:text="${course.title} + ' (' + ${lessonCounts.get(course.courseID)} + ' bài học)'">
+                            </option>
+                        </select>
+                        <svg class="select-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                    <div class="course-info" id="courseInfo" style="display: none;">
+                        <div class="course-info-item">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                            </svg>
+                            <span id="courseLessons">0 bài học</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="stats-state-card" style="display: none;">
+                <div class="stats-state-content">
+                    <div class="loading-spinner"></div>
+                    <p class="stats-state-text" th:text="#{teacher.statistics.loading}">Đang tải thống kê...</p>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="stats-state-card">
+                <div class="stats-state-content">
+                    <div class="empty-state-icon">📊</div>
+                    <h3 class="empty-state-title" th:text="#{teacher.statistics.noSelection}">Chưa chọn khóa học</h3>
+                    <p class="empty-state-text" th:text="#{teacher.statistics.selectPrompt}">Vui lòng chọn một khóa học từ danh sách để xem thống kê</p>
+                </div>
+            </div>
+
+            <!-- Stats Content -->
+            <div id="statsContent" style="display: none;">
+                <div class="stats-grid">
+                    <!-- Enrollments Card -->
+                    <div class="stat-card stat-card-blue">
+                        <div class="stat-card-inner">
+                            <div class="stat-icon-wrapper">
+                                <svg class="stat-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="totalEnrollments">0</div>
+                                <div class="stat-label" th:text="#{teacher.statistics.enrollments}">Tổng số học viên</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lessons Card -->
+                    <div class="stat-card stat-card-green">
+                        <div class="stat-card-inner">
+                            <div class="stat-icon-wrapper">
+                                <svg class="stat-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="totalLessons">0</div>
+                                <div class="stat-label" th:text="#{teacher.statistics.lessons}">Tổng số bài học</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quizzes Card -->
+                    <div class="stat-card stat-card-orange">
+                        <div class="stat-card-inner">
+                            <div class="stat-icon-wrapper">
+                                <svg class="stat-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="totalQuizzes">0</div>
+                                <div class="stat-label" th:text="#{teacher.statistics.quizzes}">Tổng số bài kiểm tra</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{Home/footer :: footer}"></div>
+
+<script th:src="@{/js/nav.js}"></script>
+<script th:src="@{/js/teacher/statistics.js}"></script>
+
+
+
+</body>
+</html>

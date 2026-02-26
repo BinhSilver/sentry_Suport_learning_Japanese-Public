@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title th:text="#{intro.title}">Giới thiệu về Sentry - Học Tiếng Nhật Hiện Đại</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <link th:href="@{/css/index.css}" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <!-- AI Chat Box -->
+  <div th:replace="~{Home/chatbox :: chatbox}"></div>
+
+  <!-- AI Chat Box Script -->
+  <script>
+    // Define functions for chat box
+    window.testChatToggle = function() {
+        const container = document.getElementById('aiChatContainer');
+        if (container) {
+            const currentDisplay = container.style.display;
+            console.log('TEST TOGGLE: Before - display:', currentDisplay);
+            container.style.display = currentDisplay === 'none' ? 'flex' : 'none';
+            console.log('TEST TOGGLE: After - display:', container.style.display);
+            alert('Chat container toggled! Check console for details.');
+        } else {
+            alert('Container not found!');
+        }
+    };
+
+    window.toggleChatBox = function() {
+        const container = document.getElementById('aiChatContainer');
+        if (container) {
+            const currentDisplay = container.style.display;
+            container.style.display = currentDisplay === 'none' ? 'flex' : 'none';
+            console.log('Main button: toggled container, now display:', container.style.display);
+        } else {
+            console.log('Container not found for main button');
+        }
+    };
+
+    // Chat functionality
+    window.isTyping = false;
+
+    window.addMessage = function(content, type) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `mb-3 ${type === 'user' ? 'text-right' : 'text-left'}`;
+        messageDiv.style.cssText = type === 'user'
+            ? 'display: flex; justify-content: flex-end; margin-bottom: 12px;'
+            : 'display: flex; justify-content: flex-start; margin-bottom: 12px;';
+
+        const messageBubble = document.createElement('div');
+        if (type === 'user') {
+            messageBubble.style.cssText = `
+                display: inline-block;
+                max-width: 80%;
+                padding: 8px 12px;
+                background: radial-gradient(ellipse at top right, rgb(230 57 57), #000000e8 50%);
+                color: white;
+                border-radius: 18px 18px 4px 18px;
+                margin-bottom: 8px;
+                font-size: 14px;
+                word-wrap: break-word;
+            `;
+            messageBubble.innerHTML = `<b>Bạn:</b> ${content}`;
+        } else if (type === 'error') {
+            messageBubble.style.cssText = `
+                display: inline-block;
+                max-width: 80%;
+                padding: 8px 12px;
+                background-color: #dc3545;
+                color: white;
+                border-radius: 18px 18px 18px 4px;
+                margin-bottom: 8px;
+                font-size: 14px;
+            `;
+            messageBubble.textContent = content;
+        } else {
+            // AI message
+            messageBubble.style.cssText = `
+                display: inline-block;
+                max-width: 80%;
+                padding: 8px 12px;
+                background: radial-gradient(ellipse at top right, rgb(230 57 57), #000000e8 50%);
+                color: white;
+                border-radius: 18px 18px 18px 4px;
+                margin-bottom: 8px;
+                font-size: 14px;
+                border: 1px solid #374151;
+                box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            `;
+            messageBubble.innerHTML = `<b>AI:</b> ${content}`;
+        }
+
+        messageDiv.appendChild(messageBubble);
+        const messagesContainer = document.getElementById('aiChatMessages');
+        messagesContainer.appendChild(messageDiv);
+        window.scrollToBottom();
+    };
+
+    window.scrollToBottom = function() {
+        const messagesContainer = document.getElementById('aiChatMessages');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    };
+
+    window.sendMessage = function() {
+        const inputField = document.getElementById('aiChatInput');
+        const message = inputField.value.trim();
+        if (!message || window.isTyping) return;
+
+        window.addMessage(message, 'user');
+        inputField.value = '';
+        window.processMessage(message);
+    };
+
+    window.processMessage = function(message) {
+        window.isTyping = true;
+        window.addMessage(window.chatboxI18n.typing, 'ai');
+
+        try {
+            // Validate question type
+            if (!window.isValidQuestion(message)) {
+                window.removeTypingMessage();
+                window.addMessage('Câu hỏi không hợp lệ. Vui lòng hỏi về khóa học hoặc tiếng Nhật.', 'error');
+                return;
+            }
+
+            window.callAI(message);
+
+        } catch (error) {
+            window.removeTypingMessage();
+            window.addMessage('Lỗi kết nối. Vui lòng kiểm tra internet.', 'error');
+        } finally {
+            window.isTyping = false;
+        }
+    };
+
+    window.isValidQuestion = function(message) {
+        // Check if question is about courses or Japanese language
+        const courseKeywords = ['khóa học', 'course', 'lesson', 'class', 'study', 'học'];
+        const japaneseKeywords = ['japanese', 'tiếng nhật', 'nihongo', 'kanji', 'hiragana', 'katakana', 'jlpt', 'n5', 'n4', 'n3', 'n2', 'n1', 'phó từ', 'trợ từ', 'ngữ pháp', 'grammar', 'từ vựng', 'vocabulary', 'câu', 'sentence', 'động từ', 'verb', 'tính từ', 'adjective', 'câu hỏi', 'question', 'trả lời', 'answer','nghĩa'];
+
+        const lowerMessage = message.toLowerCase();
+        const hasCourseKeywords = courseKeywords.some(keyword => lowerMessage.includes(keyword));
+        const hasJapaneseKeywords = japaneseKeywords.some(keyword => lowerMessage.includes(keyword));
+
+        // Check for Japanese characters (Hiragana, Katakana, Kanji)
+        const hasJapaneseCharacters = /[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9faf]/.test(message);
+
+        return hasCourseKeywords || hasJapaneseKeywords || hasJapaneseCharacters;
+    };
+
+    window.callAI = function(message) {
+        // Xác định ngôn ngữ người dùng hiện tại
+        const currentLang = document.documentElement.lang || 'en';
+        const isVietnamese = currentLang === 'vi' || currentLang.startsWith('vi');
+
+        // Tạo prompt với ngôn ngữ người dùng
+        const userLanguage = isVietnamese ? 'tiếng Việt' : 'English';
+        const systemPrompt = `Bạn là trợ lý AI học tiếng Nhật Sentry.
+Ngôn ngữ người dùng hiện tại: ${userLanguage}.
+Hãy trả lời BẰNG ${userLanguage.toUpperCase()}.
+
+Nếu hỏi "X trong tiếng Nhật là gì?" hoặc "X bằng tiếng Nhật là gì?" thì trả lời từ/cụm từ tiếng Nhật kèm nghĩa bằng ${userLanguage}.
+Ví dụ: "Đồ ăn trong tiếng Nhật là たべもの (tabemono) - có nghĩa là đồ ăn, thức ăn." (cho tiếng Việt)
+hoặc: "Food in Japanese is たべもの (tabemono) - meaning food, meal." (cho English)
+
+Nếu hỏi về món ăn Nhật thì liệt kê các món kèm giải thích bằng ${userLanguage}.
+Trả lời ngắn gọn và chính xác.`;
+
+        fetch('/api/ai/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]')?.getAttribute('content')
+            },
+            body: JSON.stringify({
+                message: systemPrompt + '\n\nCâu hỏi của người dùng: ' + message,
+                jlptLevel: 'N3',
+                userLanguage: currentLang
+            })
+        })
+        .then(async response => {
+            // ✅ Check response status trước khi parse JSON
+            if (response.status === 403) {
+                const errorData = await response.json();
+                window.removeTypingMessage();
+                window.addMessage('🔑 ' + (errorData.error || 'Bạn cần nâng cấp lên Premium để sử dụng tính năng AI Chatbot'), 'error');
+                return; // Chỉ hiển thị message, không redirect
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (!data) return; // Đã xử lý 403 ở trên
+            window.removeTypingMessage();
+            if (data.success) {
+                window.addMessage(data.response, 'ai');
+            } else {
+                window.addMessage(data.error || 'Có lỗi xảy ra. Vui lòng thử lại.', 'error');
+            }
+        })
+        .catch(error => {
+            window.removeTypingMessage();
+            window.addMessage('Lỗi kết nối. Vui lòng kiểm tra internet.', 'error');
+        });
+    };
+
+    window.removeTypingMessage = function() {
+        const messages = document.getElementById('aiChatMessages').querySelectorAll('.text-left');
+        messages.forEach(msg => {
+            if (msg.textContent.includes(window.chatboxI18n.typing)) {
+                msg.remove();
+            }
+        });
+    };
+
+    // Sample question function
+    window.sendSampleQuestion = function() {
+        document.getElementById("aiChatInput").value = window.chatboxI18n.sampleQuestion;
+        window.sendMessage();
+    };
+
+    // Initialize event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        // Send button click
+        const sendBtn = document.getElementById('aiChatSend');
+        if (sendBtn) {
+            sendBtn.addEventListener('click', window.sendMessage);
+        }
+
+        // Input enter key
+        const inputField = document.getElementById('aiChatInput');
+        if (inputField) {
+            inputField.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    window.sendMessage();
+                }
+            });
+        }
+
+        // Close button
+        const closeBtn = document.getElementById('aiChatboxClose');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', window.toggleChatBox);
+        }
+    });
+  </script>
+
+  <!-- Main -->
+  <main id="intro">
+    <section class="main-content">
+
+      <!-- HERO INTRO -->
+      <section class="hero-section">
+        <div class="hero-content">
+          <h1 class="hero-title" th:text="#{intro.hero.title}">Chào mừng đến với Sentry</h1>
+          <p class="hero-description" th:text="#{intro.hero.description}">Nền tảng học tiếng Nhật hiện đại kết hợp công nghệ tương tác với phương pháp học tập chân thực. Từ người mới bắt đầu đến trình độ nâng cao (N5–N1), nội dung và công cụ của chúng tôi thích ứng với tốc độ học tập của bạn.</p>
+          <div class="hero-buttons">
+            <a th:href="@{/courses/browse}" class="hero-button hero-button-primary" th:text="#{intro.hero.startLearning}">Bắt đầu học ngay</a>
+            <a th:href="@{/courses/browse}" class="hero-button hero-button-secondary" th:text="#{intro.hero.viewCourses}">Xem các khóa học</a>
+          </div>
+        </div>
+        <div class="hero-overlay"></div>
+      </section>
+
+      <!-- OUR STORY -->
+      <section class="about-section">
+        <h2 class="about-title" th:text="#{intro.story.title}">Câu chuyện của chúng tôi</h2>
+        <div class="story-content">
+          <p class="about-description" th:text="#{intro.story.description1}">Sentry được sinh ra từ niềm đam mê chia sẻ vẻ đẹp của ngôn ngữ và văn hóa Nhật Bản với thế giới. Chúng tôi nhận thấy rằng việc học tiếng Nhật thường khô khan và nhàm chán, đặc biệt là khi phải đối mặt với hàng nghìn ký tự Kanji phức tạp.</p>
+
+          <p class="about-description" th:text="#{intro.story.description2}">Với sứ mệnh cách mạng hóa trải nghiệm học tiếng Nhật, chúng tôi đã tạo ra một nền tảng kết hợp công nghệ tiên tiến với phương pháp sư phạm đã được chứng minh. Từ giao diện người dùng tối giản, điện ảnh cho đến các bài học tương tác thông minh, mọi chi tiết đều được thiết kế để làm cho việc học trở nên thú vị và hiệu quả.</p>
+        </div>
+      </section>
+
+      <!-- OUR MISSION -->
+      <section class="mission-section">
+        <div class="mission-card">
+          <h3 class="mission-title" th:text="#{intro.mission.title}">Sứ mệnh của chúng tôi</h3>
+          <p class="mission-description" th:text="#{intro.mission.description}">Làm cho việc học tiếng Nhật trở nên dễ dàng và thú vị cho mọi người, bất kể trình độ hay lịch sử học tập. Chúng tôi tin rằng ngôn ngữ là cầu nối văn hóa, và việc học tiếng Nhật không chỉ là về giao tiếp mà còn là về việc hiểu và trân trọng một nền văn hóa giàu có.</p>
+        </div>
+        <div class="mission-card">
+          <h3 class="mission-title" th:text="#{intro.vision.title}">Tầm nhìn của chúng tôi</h3>
+          <p class="mission-description" th:text="#{intro.vision.description}">Trở thành nền tảng học tiếng Nhật hàng đầu thế giới, nơi mà mọi người có thể tiếp cận giáo dục chất lượng cao mà không bị giới hạn bởi vị trí địa lý hay điều kiện kinh tế. Chúng tôi hướng tới việc kết nối hàng triệu người học với nhau trong hành trình chinh phục tiếng Nhật.</p>
+        </div>
+      </section>
+
+      <!-- WHAT MAKES US DIFFERENT -->
+      <section class="feature-section">
+        <h2 class="section-title" th:text="#{intro.different.title}">Điều làm chúng tôi khác biệt</h2>
+        <div class="feature-card">
+          <h3 class="feature-title" th:text="#{intro.different.interactive.title}">Bài học tương tác thông minh</h3>
+          <p class="feature-description" th:text="#{intro.different.interactive.description}">Mỗi bài học được thiết kế với các tab hướng dẫn (từ vựng/kanji/ngữ pháp) giúp bạn học tập có hệ thống và dễ dàng theo dõi tiến độ.</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="feature-title" th:text="#{intro.different.quiz.title}">Bài kiểm tra thông minh</h3>
+          <p class="feature-description" th:text="#{intro.different.quiz.description}">Hệ thống câu hỏi trắc nghiệm có thời gian trong mỗi khóa học và bài học với tính điểm tức thời và giải thích chi tiết.</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="feature-title" th:text="#{intro.different.teacher.title}">Bảng điều khiển dành cho giáo viên</h3>
+          <p class="feature-description" th:text="#{intro.different.teacher.description}">Giáo viên có thể dễ dàng tạo, chỉnh sửa khóa học, bài học và bài kiểm tra; theo dõi tiến độ học tập của học viên và phân tích dữ liệu.</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="feature-title" th:text="#{intro.different.kanji.title}">Kanji hàng ngày</h3>
+          <p class="feature-description" th:text="#{intro.different.kanji.description}">Một ký tự kanji mỗi ngày với cách đọc, nghĩa và hình ảnh số nét viết để giúp bạn làm quen dần với bộ ký tự phức tạp này.</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="feature-title" th:text="#{intro.different.ai.title}">AI trợ lý thông minh</h3>
+          <p class="feature-description" th:text="#{intro.different.ai.description}">Chatbot AI chuyên về tiếng Nhật sẵn sàng trả lời mọi câu hỏi của bạn 24/7, từ giải thích ngữ pháp đến phiên âm từ vựng.</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="feature-title" th:text="#{intro.different.community.title}">Cộng đồng học tập</h3>
+          <p class="feature-description" th:text="#{intro.different.community.description}">Kết nối với hàng nghìn người học tiếng Nhật trên toàn thế giới, chia sẻ kinh nghiệm và cùng nhau tiến bộ.</p>
+        </div>
+      </section>
+
+      <!-- OUR TEAM -->
+      <section class="team-section">
+        <h2 class="section-title" th:text="#{intro.team.title}">Đội ngũ của chúng tôi</h2>
+        <p class="team-description" th:text="#{intro.team.description}">Sentry được xây dựng bởi một đội ngũ đam mê ngôn ngữ Nhật Bản, gồm giáo viên, kỹ sư công nghệ và nhà thiết kế UX/UI. Chúng tôi kết hợp chuyên môn sư phạm với công nghệ tiên tiến để tạo ra trải nghiệm học tập tốt nhất.</p>
+      </section>
+
+      <!-- OUR VALUES -->
+      <section class="values-section">
+        <h2 class="section-title" th:text="#{intro.values.title}">Giá trị cốt lõi</h2>
+        <div class="values-grid">
+          <div class="value-card">
+            <h3 th:text="#{intro.values.quality.title}">Chất lượng</h3>
+            <p th:text="#{intro.values.quality.description}">Mọi nội dung đều được kiểm duyệt kỹ lưỡng bởi chuyên gia ngôn ngữ Nhật Bản bản ngữ và giáo viên có kinh nghiệm.</p>
+          </div>
+          <div class="value-card">
+            <h3 th:text="#{intro.values.accessibility.title}">Khả năng tiếp cận</h3>
+            <p th:text="#{intro.values.accessibility.description}">Chúng tôi tin rằng giáo dục chất lượng cao nên được tiếp cận bởi mọi người, bất kể vị trí địa lý hay điều kiện kinh tế.</p>
+          </div>
+          <div class="value-card">
+            <h3 th:text="#{intro.values.innovation.title}">Đổi mới</h3>
+            <p th:text="#{intro.values.innovation.description}">Chúng tôi luôn tìm kiếm các cách thức mới để làm cho việc học tiếng Nhật trở nên hiệu quả và thú vị hơn.</p>
+          </div>
+          <div class="value-card">
+            <h3 th:text="#{intro.values.community.title}">Cộng đồng</h3>
+            <p th:text="#{intro.values.community.description}">Chúng tôi xây dựng một cộng đồng nơi mọi người có thể học hỏi, chia sẻ và hỗ trợ lẫn nhau trong hành trình chinh phục tiếng Nhật.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- JOIN US -->
+      <section class="join-section">
+        <h2 class="join-title" th:text="#{intro.join.title}">Tham gia cùng chúng tôi</h2>
+        <p class="join-description" th:text="#{intro.join.description}">Sẵn sàng bắt đầu hành trình chinh phục tiếng Nhật? Hãy tham gia hàng nghìn người học đã tin tưởng và lựa chọn Sentry làm người bạn đồng hành.</p>
+        <div class="join-buttons">
+          <a th:href="@{/login}" class="join-button join-button-primary" th:text="#{intro.join.login}">Đăng nhập</a>
+          <a th:href="@{/courses/browse}" class="join-button join-button-secondary" th:text="#{intro.join.explore}">Khám phá khóa học</a>
+        </div>
+      </section>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <!-- Hidden data from server -->
+  <input type="hidden" id="currentUserId" th:value="${currentUserId}" th:if="${currentUserId != null}">
+
+  <!-- WebSocket libraries for real-time unread count updates (only for authenticated users) -->
+  <div sec:authorize="isAuthenticated()">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+  </div>
+
+  <script th:src="@{/js/nav.js}"></script>
+</body>
+</html>

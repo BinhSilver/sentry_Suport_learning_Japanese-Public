@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{feedback.title}">Quản lý Feedback - Sentry Admin</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/indexstyle.css}">
+    <link rel="stylesheet" th:href="@{/css/admindashboard.css}">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/adminnav.css}" rel="stylesheet" />
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <input type="hidden" id="csrf-token" th:value="${_csrf.token}" />
+    <style>
+        :root {
+            --danger-color: #dc2626;
+            --danger-bg: #fee2e2;
+            --danger-hover: #b91c1c;
+            --gray-text: #4b5563;
+            --heading-text: #111827;
+            --overlay-bg: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--overlay-bg);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Modal Box */
+        .modal-box {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            text-align: center;
+            transform: scale(0.95) translateY(10px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Modal Icon */
+        .modal-icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--danger-bg);
+            color: var(--danger-color);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Modal Typography */
+        .modal-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--heading-text);
+            margin: 0 0 8px 0;
+        }
+
+        .modal-desc {
+            font-size: 0.875rem;
+            color: var(--gray-text);
+            margin: 0 0 24px 0;
+            line-height: 1.5;
+        }
+
+        /* Modal Actions */
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: none;
+        }
+
+        .btn-cancel {
+            background-color: white;
+            border: 1px solid #d1d5db;
+            color: var(--gray-text);
+        }
+
+        .btn-cancel:hover {
+            background-color: #f9fafb;
+        }
+
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: var(--danger-hover);
+        }
+
+        /* Rating stars styling */
+        .rating-stars {
+            display: inline-flex;
+            gap: 2px;
+        }
+        .rating-stars .star {
+            font-size: 1rem;
+            color: #fbbf24;
+        }
+
+        /* Statistics cards */
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            color: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .stats-card .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-card .stat-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        /* Rating distribution bars */
+        .rating-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .rating-bar-fill {
+            flex: 1;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .rating-bar-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            border-radius: 6px;
+            width: 0;
+            transition: width 0.3s ease;
+        }
+
+        /* Action buttons */
+        .btn-action {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+            border-radius: 0.375rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        /* Content truncation */
+        .content-truncate {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="~{Admin/navofadmin :: nav}"></div>
+
+    <div class="container-fluid mx-auto px-6 py-6 max-w-screen-2xl">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+         
+            <a href="/Admin/admindashboard" class="btn btn-secondary" th:text="#{feedback.backToDashboard}">
+                ← Quay lại Dashboard
+            </a>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4" th:if="${feedbackStats}">
+            <div class="col-md-3 mb-3">
+                <div class="stats-card">
+                    <div class="stat-number" th:text="${#numbers.formatDecimal(feedbackStats.averageRating, 1, 2)}">0.0</div>
+                    <div class="stat-label" th:text="#{feedback.averageRating}">Rating Trung Bình</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stats-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="stat-number" th:text="${feedbackStats.totalFeedbacks}">0</div>
+                    <div class="stat-label" th:text="#{feedback.totalFeedback}">Tổng Feedback</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stats-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="stat-number" th:text="${feedbackStats.reportedFeedbacks}">0</div>
+                    <div class="stat-label" th:text="#{feedback.reportedFeedback}">Feedback Báo Cáo</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stats-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <div class="stat-number" th:text="${feedbackStats.todaysFeedbacks}">0</div>
+                    <div class="stat-label" th:text="#{feedback.todaysFeedback}">Feedback Hôm Nay</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rating Distribution Chart -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6" th:if="${feedbackStats}">
+            <div class="bg-black/30 backdrop-blur-sm border border-white/10 p-6 rounded-xl shadow-xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h5 class="text-xl font-semibold text-white" th:text="#{feedback.ratingDistribution}">Phân Bố Rating</h5>
+                </div>
+                <div class="space-y-3">
+                        <div th:if="${feedbackStats.ratingDistribution}" th:each="count, iterStat : ${feedbackStats.ratingDistribution}">
+                            <div class="rating-bar">
+                            <span class="text-slate-200 font-semibold" th:text="${iterStat.index + 1} + ' ★'"></span>
+                            <div class="rating-bar-fill bg-white/10 border border-white/10 rounded-full flex-1">
+                                <div class="rating-bar-progress bg-gradient-to-r from-yellow-400 to-amber-500 rounded-full h-full"
+                                     th:style="'width: ' + (${count} > 0 ? (${count} * 100 / ${feedbackStats.totalFeedbacks}) : 0) + '%'"></div>
+                                </div>
+                            <span class="text-slate-300" th:text="${count}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-black/30 backdrop-blur-sm p-6 rounded-xl shadow-xl mb-6">
+            <form method="GET" action="/Admin/feedbackManagement" class="flex flex-wrap gap-4">
+                <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+
+    <div>
+                    <label class="block text-sm text-slate-300 mb-2" th:text="#{feedback.rating}">Rating</label>
+                    <select name="rating" class="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option value="" th:text="#{feedback.all}">Tất cả</option>
+                        <option th:value="5" th:selected="${rating == 5}" th:text="#{feedback.ratingStars(5)}">5 sao</option>
+                        <option th:value="4" th:selected="${rating == 4}" th:text="#{feedback.ratingStars(4)}">4 sao</option>
+                        <option th:value="3" th:selected="${rating == 3}" th:text="#{feedback.ratingStars(3)}">3 sao</option>
+                        <option th:value="2" th:selected="${rating == 2}" th:text="#{feedback.ratingStars(2)}">2 sao</option>
+                        <option th:value="1" th:selected="${rating == 1}" th:text="#{feedback.ratingStars(1)}">1 sao</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm text-slate-300 mb-2" th:text="#{feedback.status}">Trạng thái</label>
+                    <select name="hasReports" class="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option value="" th:text="#{feedback.all}">Tất cả</option>
+                        <option th:value="true" th:selected="${hasReports}" th:text="#{feedback.hasReports}">Có báo cáo</option>
+                        <option th:value="false" th:selected="${hasReports == false}" th:text="#{feedback.noReports}">Không báo cáo</option>
+                    </select>
+                </div>
+
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-sm text-slate-300 mb-2" th:text="#{feedback.search}">Tìm kiếm</label>
+                    <input type="text" name="search" class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" th:value="${search}" th:placeholder="#{feedback.searchPlaceholder}">
+                </div>
+
+                <div>
+                    <label class="block text-sm text-slate-300 mb-2" th:text="#{feedback.sort}">Sắp xếp</label>
+                    <select name="sortBy" class="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option th:value="'createdAt'" th:selected="${sortBy == 'createdAt'}" th:text="#{feedback.sortBy.time}">Thời gian</option>
+                        <option th:value="'rating'" th:selected="${sortBy == 'rating'}" th:text="#{feedback.sortBy.rating}">Rating</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm text-slate-300 mb-2" th:text="#{feedback.order}">Thứ tự</label>
+                    <select name="sortDir" class="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option th:value="'desc'" th:selected="${sortDir == 'desc'}" th:text="#{feedback.descending}">Giảm dần</option>
+                        <option th:value="'asc'" th:selected="${sortDir == 'asc'}" th:text="#{feedback.ascending}">Tăng dần</option>
+                    </select>
+                </div>
+
+                <div class="flex items-end gap-3">
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition-all duration-200 font-medium" th:text="#{feedback.filter}">Lọc</button>
+                    <a th:href="@{/Admin/feedbackManagement}" class="bg-white/10 hover:bg-white/20 text-slate-300 px-4 py-2 rounded-lg transition-all duration-200 font-medium no-underline" th:text="#{feedback.clearFilters}">Xóa bộ lọc</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Feedback Table -->
+        <div class="bg-black/30 backdrop-blur-sm border border-white/10 p-6 rounded-xl shadow-xl overflow-hidden" id="feedback-table">
+            <div class="flex justify-between items-center mb-4">
+                <h5 class="text-xl font-semibold text-white" th:text="#{feedback.list}">Danh sách Feedback</h5>
+                <span class="bg-indigo-600 text-white px-3 py-1 rounded-full text-sm" th:text="#{feedback.totalCount(${totalElements})}"></span>
+            </div>
+            <div class="table-container">
+                <table class="course-table text-left">
+                    <thead>
+                        <tr class="bg-white/5 border-b border-white/10">
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{feedback.id}">ID</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{feedback.user}">User</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{feedback.course}">Khóa học</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{feedback.rating}">Rating</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{feedback.content}">Nội dung</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{feedback.time}">Thời gian</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{feedback.actions}">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="feedback : ${feedbacks}" class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                            <td class="p-3 text-slate-300" th:text="${feedback.feedbackId}"></td>
+                            <td class="p-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="rounded-full bg-indigo-600 text-white flex items-center justify-center" style="width: 32px; height: 32px; font-size: 0.75rem;">
+                                        <span th:text="${feedback.userName.charAt(0)}"></span>
+                                    </div>
+                                    <div>
+                                        <div class="text-slate-100 font-medium" th:text="${feedback.userName}"></div>
+                                        <small class="text-slate-400">ID: <span th:text="${feedback.userId}"></span></small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="p-3">
+                                <div class="text-slate-100 font-medium" th:text="${feedback.courseTitle}"></div>
+                                <small class="text-slate-400">ID: <span th:text="${feedback.courseId}"></span></small>
+                            </td>
+                            <td class="p-3">
+                                <div class="rating-stars">
+                                    <span th:each="i : ${#numbers.sequence(1, 5)}" class="star" th:classappend="${i <= feedback.rating} ? 'active' : ''">★</span>
+                                </div>
+                                <small class="text-slate-400" th:text="${feedback.rating} + '/5'"></small>
+                            </td>
+                            <td class="p-3">
+                                <div class="content-truncate text-slate-300" th:title="${feedback.content}" th:text="${feedback.content}"></div>
+                            </td>
+                            <td class="p-3 text-slate-300">
+                                <div th:text="${#temporals.format(feedback.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                                <small class="text-slate-400" th:if="${feedback.updatedAt}" th:text="#{feedback.updated} + ' ' + ${#temporals.format(feedback.updatedAt, 'dd/MM/yyyy HH:mm')}"></small>
+                            </td>
+                            <td class="p-3">
+                                <button type="button"
+                                        class="bg-red-600 hover:bg-red-500 text-white text-xs font-medium px-3 py-1 rounded-lg transition-all duration-150 delete-feedback-btn"
+                                        th:data-feedback-id="${feedback.feedbackId}"
+                                        th:data-page="${currentPage}"
+                                        th:data-size="${pageSize}"
+                                        th:data-course-id="${courseId}"
+                                        th:data-user-id="${userId}"
+                                        th:data-rating="${rating}"
+                                        th:data-has-reports="${hasReports}"
+                                        th:data-search="${search}"
+                                        th:data-sort-by="${sortBy}"
+                                        th:data-sort-dir="${sortDir}"
+                                        th:text="#{feedback.delete}">
+                                    Xóa
+                                </button>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(feedbacks)}">
+                            <td colspan="7" class="text-center py-4 text-slate-400">
+                                <div>
+                                    <p th:text="#{feedback.noFeedback}">Không có feedback nào</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav th:if="${totalPages > 1}" aria-label="Feedback pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${!hasPrevious} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/Admin/feedbackManagement?page=' + ${currentPage - 1} + '&size=' + ${pageSize} + (${courseId != null} ? '&courseId=' + ${courseId} : '') + (${userId != null} ? '&userId=' + ${userId} : '') + (${rating != null} ? '&rating=' + ${rating} : '') + (${hasReports != null} ? '&hasReports=' + ${hasReports} : '') + (${search != null and !search.isEmpty()} ? '&search=' + ${search} : '') + '&sortBy=' + ${sortBy} + '&sortDir=' + ${sortDir}}">Trước</a>
+                </li>
+                <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}" class="page-item" th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:href="@{'/Admin/feedbackManagement?page=' + ${i} + '&size=' + ${pageSize} + (${courseId != null} ? '&courseId=' + ${courseId} : '') + (${userId != null} ? '&userId=' + ${userId} : '') + (${rating != null} ? '&rating=' + ${rating} : '') + (${hasReports != null} ? '&hasReports=' + ${hasReports} : '') + (${search != null and !search.isEmpty()} ? '&search=' + ${search} : '') + '&sortBy=' + ${sortBy} + '&sortDir=' + ${sortDir}}" th:text="${i + 1}"></a>
+                </li>
+                <li class="page-item" th:classappend="${!hasNext} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/Admin/feedbackManagement?page=' + ${currentPage + 1} + '&size=' + ${pageSize} + (${courseId != null} ? '&courseId=' + ${courseId} : '') + (${userId != null} ? '&userId=' + ${userId} : '') + (${rating != null} ? '&rating=' + ${rating} : '') + (${hasReports != null} ? '&hasReports=' + ${hasReports} : '') + (${search != null and !search.isEmpty()} ? '&search=' + ${search} : '') + '&sortBy=' + ${sortBy} + '&sortDir=' + ${sortDir}}">Sau</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <script>
+        // Custom confirmation modal function
+        function showConfirmationModal(message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirmationModal');
+                const messageElement = document.getElementById('confirmationMessage');
+
+                // Set message
+                messageElement.textContent = message;
+
+                // Handle confirm
+                const handleConfirm = () => {
+                    resolve(true);
+                    closeModal();
+                };
+
+                // Handle cancel
+                const handleCancel = () => {
+                    resolve(false);
+                    closeModal();
+                };
+
+                // Close modal function
+                const closeModal = () => {
+                    modal.classList.remove('active');
+                    confirmBtn.removeEventListener('click', handleConfirm);
+                    cancelBtn.removeEventListener('click', handleCancel);
+                    modal.removeEventListener('click', handleCancel);
+                    document.removeEventListener('keydown', handleEscape);
+                };
+
+                // Handle escape key
+                const handleEscape = (e) => {
+                    if (e.key === 'Escape') {
+                        handleCancel();
+                    }
+                };
+
+                // Add event listeners
+                const confirmBtn = document.getElementById('confirmBtn');
+                const cancelBtn = document.getElementById('cancelBtn');
+
+                confirmBtn.addEventListener('click', handleConfirm);
+                cancelBtn.addEventListener('click', handleCancel);
+                modal.addEventListener('click', handleCancel);
+                document.addEventListener('keydown', handleEscape);
+
+                // Show modal
+                modal.classList.add('active');
+            });
+        }
+
+        // Toast notification function
+        function showToast(message, type) {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 px-4 py-2 rounded-lg shadow-lg z-50 text-white font-medium transition-all duration-300 ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            }`;
+            toast.textContent = message;
+
+            // Position off-screen initially
+            toast.style.transform = 'translateX(100%)';
+
+            // Add to DOM
+            document.body.appendChild(toast);
+
+            // Animate in
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+            }, 100);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const tableSection = document.getElementById('feedback-table');
+            if (tableSection && window.location.search) {
+                tableSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // Handle delete feedback buttons
+            document.querySelectorAll('.delete-feedback-btn').forEach(button => {
+                button.addEventListener('click', async function() {
+                    const feedbackId = this.getAttribute('data-feedback-id');
+                    const page = this.getAttribute('data-page') || '0';
+                    const size = this.getAttribute('data-size') || '10';
+                    const courseId = this.getAttribute('data-course-id');
+                    const userId = this.getAttribute('data-user-id');
+                    const rating = this.getAttribute('data-rating');
+                    const hasReports = this.getAttribute('data-has-reports');
+                    const search = this.getAttribute('data-search');
+                    const sortBy = this.getAttribute('data-sort-by') || 'createdAt';
+                    const sortDir = this.getAttribute('data-sort-dir') || 'desc';
+
+                    // Show confirmation modal
+                    const confirmed = await showConfirmationModal('Bạn có chắc chắn muốn xóa feedback này không?');
+                    if (!confirmed) {
+                        return;
+                    }
+
+                    // Get CSRF token
+                    const csrfToken = document.getElementById('csrf-token')?.value;
+                    if (!csrfToken) {
+                        showToast('Lỗi bảo mật. Vui lòng tải lại trang.', 'error');
+                        return;
+                    }
+
+                    // Disable button to prevent double-click
+                    this.disabled = true;
+                    this.textContent = 'Đang xóa...';
+
+                    // Prepare form data
+                    const formData = new FormData();
+                    formData.append('_csrf', csrfToken);
+                    formData.append('feedbackId', feedbackId);
+                    formData.append('page', page);
+                    formData.append('size', size);
+                    if (courseId) formData.append('courseId', courseId);
+                    if (userId) formData.append('userId', userId);
+                    if (rating) formData.append('rating', rating);
+                    if (hasReports !== null) formData.append('hasReports', hasReports);
+                    if (search) formData.append('search', search);
+                    formData.append('sortBy', sortBy);
+                    formData.append('sortDir', sortDir);
+
+                    // Submit via AJAX with timeout
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+                    fetch('/Admin/deleteFeedback/ajax', {
+                        method: 'POST',
+                        body: formData,
+                        signal: controller.signal
+                    })
+                    .then(response => {
+                        clearTimeout(timeoutId);
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            // Show success message and reload page
+                            showToast('Xóa feedback thành công!', 'success');
+
+                            // Reload page after 1 second to update UI
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1000);
+                        } else {
+                            throw new Error(data.message || 'Server error');
+                        }
+                    })
+                    .catch(error => {
+                        clearTimeout(timeoutId);
+                        console.error('AJAX Error:', error);
+
+                        // Re-enable button
+                        this.disabled = false;
+                        this.textContent = 'Xóa';
+
+                        let errorMessage = 'Không thể xóa feedback. Vui lòng thử lại.';
+                        if (error.name === 'AbortError') {
+                            errorMessage = 'Yêu cầu bị timeout. Vui lòng thử lại.';
+                        } else if (error.message.includes('Failed to fetch')) {
+                            errorMessage = 'Không thể kết nối đến server. Kiểm tra kết nối mạng.';
+                        }
+
+                        showToast(errorMessage, 'error');
+                    });
+                });
+            });
+        });
+    </script>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmationModal">
+        <div class="modal-box">
+            <div class="modal-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+            </div>
+            <h3 class="modal-title" id="confirmationModalLabel">Xác nhận hành động</h3>
+            <p class="modal-desc" id="confirmationMessage">
+                Bạn có chắc chắn muốn xóa feedback này không?
+            </p>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" id="cancelBtn">Hủy</button>
+                <button class="btn btn-delete" id="confirmBtn">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

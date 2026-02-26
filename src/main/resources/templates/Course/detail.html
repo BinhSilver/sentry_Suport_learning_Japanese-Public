@@ -1,0 +1,737 @@
+<!-- templates/Course/detail.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${course.title} + ' — ' + #{course.detail.titleSuffix}">Course Details</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/course/course-detail.css}" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Navigation -->
+<div th:replace="~{Home/nav :: nav}"></div>
+
+<main class="max-w-4xl">
+    <div class="detail-header">
+        <a th:href="@{/courses/browse}" class="detail-back-link" th:text="'◀ ' + #{course.detail.back}">◀ Back</a>
+    </div>
+
+    <!-- Success Message -->
+    <div th:if="${param.success}" class="alert alert-success">
+        <span th:text="${param.success[0]}"></span>
+    </div>
+
+    <!-- Enroll Success Modal -->
+    <div th:if="${param.enrolled}" class="modal-overlay" id="enrollModal">
+        <div class="modal-card">
+            <div class="modal-icon">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="32" fill="#10B981" opacity="0.1"/>
+                    <circle cx="32" cy="32" r="24" fill="#10B981" opacity="0.2"/>
+                    <path d="M20 32L28 40L44 24" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h2 class="modal-title" th:text="#{course.detail.modal.success}">Enrollment Successful!</h2>
+            <p class="modal-message" th:text="#{course.detail.modal.message}">You have successfully enrolled in this course. Start learning now!</p>
+            <div class="modal-actions">
+                <a th:href="@{'/courses/' + ${course.courseID} + '/lessons'}" class="btn btn-primary btn-modal" th:text="#{course.detail.modal.startLearning}">Start Learning</a>
+                <button onclick="closeModal()" class="btn btn-secondary btn-modal" th:text="#{course.detail.modal.viewDetails}">View Course Details</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- (Optional) Banner sau khi tạo course xong -->
+    <div th:if="${param.showNext != null && param.showNext[0] == 'true'}" class="next-banner">
+        <h3 th:text="#{course.detail.banner.success}">Course Created Successfully!</h3>
+        <p th:text="#{course.detail.banner.message}">Now let's add your first lesson with Grammar, Kanji, and Vocabulary.</p>
+        <a th:href="@{'/courses/' + ${course.courseID} + '/lessons/create?step=2'}" class="btn-next" th:text="#{course.detail.banner.next}">
+            Next: Create Your First Lesson →
+        </a>
+        <div style="margin-top: 1rem;">
+            <a th:href="@{'/courses/detail/' + ${course.courseID}}" class="skip-link" th:text="#{course.detail.banner.skip}">
+                Skip for now
+            </a>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <div class="detail-grid">
+            <div class="detail-image-container">
+                <img th:if="${course.imageUrl}" th:src="${course.imageUrl}" alt="cover" class="w-full h-full object-cover" />
+            </div>
+            <div class="detail-content">
+                <h1 class="detail-title" th:text="${course.title}"></h1>
+                <div class="detail-description" th:text="${course.description}"></div>
+                <div class="detail-badges">
+                    <span class="detail-badge" th:if="${course.isHidden}" th:text="#{course.detail.badge.hidden}">Hidden</span>
+                    <span class="detail-badge" th:if="${course.isSuggested}" th:text="#{course.detail.badge.suggested}">Suggested</span>
+                </div>
+                <div class="detail-actions">
+                    <!-- Enroll button for non-enrolled users -->
+                    <form th:action="@{'/courses/enroll/' + ${course.courseID}}" method="post" 
+                          sec:authorize="hasAnyRole('USER','PREMIUM','TEACHER','ADMIN')"
+                          th:if="${!isEnrolled && !isOwner}">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <button type="submit" class="btn btn-primary" th:text="#{course.detail.enroll}">Enroll</button>
+                    </form>
+                    <a th:href="@{/login}" sec:authorize="isAnonymous()" class="btn btn-primary" th:text="#{course.detail.loginToEnroll}">Log in to Enroll</a>
+                    <span class="text-sm text-slate-500" sec:authorize="hasRole('FREE_USER')" th:if="${!isEnrolled && !isOwner}" th:text="#{course.detail.freeUserNote}">Free users can view only</span>
+                    
+                    <!-- Message Teacher button - Show when enrolled and not owner -->
+                    <a th:href="@{'/chat?userId=' + ${course.createdBy.userID}}"
+                       sec:authorize="isAuthenticated()"
+                       th:if="${isEnrolled && !isOwner && course.createdBy != null}"
+                       class="btn btn-secondary"
+                       style="margin-left: 0.5rem;"
+                       th:text="#{course.detail.messageTeacher}">Message Teacher</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lessons section - Only show if enrolled or is owner -->
+    <section th:if="${isEnrolled || isOwner}" class="lessons-section">
+        <div class="lessons-header">
+            <h2 class="section-title" th:text="#{course.detail.content}">Course Content</h2>
+            <!-- Add / Manage Lessons - chỉ cho teacher owner -->
+            <a th:href="@{'/courses/' + ${course.courseID} + '/lessons/create'}"
+               sec:authorize="isAuthenticated()"
+               th:if="${course.createdBy != null && course.createdBy.userID == loggedInUser?.userID}"
+               class="btn btn-primary btn-sm" th:text="#{course.detail.addManageLessons}">
+                + Add / Manage Lessons
+            </a>
+        </div>
+
+        <!-- Course Progress Bar (for enrolled students) -->
+        <div class="course-progress-container" sec:authorize="isAuthenticated()" th:if="${isEnrolled && !isOwner}">
+            <div class="progress-header">
+                <span class="progress-label" th:text="#{lesson.progress.courseLabel}">Course Progress:</span>
+                <span class="progress-percentage" th:text="${courseProgress != null ? courseProgress : 0} + '%'">0%</span>
+            </div>
+            <div class="progress-info">
+                <span class="progress-detail" th:text="#{lesson.progress.lessonsCompleted(${completedLessons != null ? completedLessons : 0}, ${totalLessonsCount != null ? totalLessonsCount : 0})}">
+                    0/0 lessons completed
+                </span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" th:style="'width: ' + ${courseProgress != null ? courseProgress : 0} + '%'"></div>
+            </div>
+        </div>
+
+        <div class="course-stats">
+            <span th:text="${#lists.size(lessons)} + ' ' + #{course.detail.lessonsCount}"></span>
+        </div>
+
+        <div class="lessons-list">
+            <!-- Teacher/owner thấy tất cả lesson; học viên chỉ thấy lesson đã có quiz -->
+            <div th:each="l, iterStat : ${lessons}"
+                 th:if="${isOwner or (l.quizzes != null and !#lists.isEmpty(l.quizzes))}"
+                 class="lesson-item">
+                <div class="lesson-header" th:onclick="'toggleLesson(' + ${iterStat.index} + ')'">
+                    <div class="lesson-info">
+                        <div class="lesson-number" th:text="#{course.detail.lessonNumber(${currentPage * pageSize + iterStat.count})}"></div>
+                        <div class="lesson-title-main" th:text="${l.title}"></div>
+                        <div class="lesson-meta">
+                            <span class="meta-item">
+                                <span th:text="${l.grammars != null ? #lists.size(l.grammars) : 0} + ' ' + #{course.detail.grammar}"></span>
+                            </span>
+                            <span class="meta-item">
+                                <span th:text="${l.kanjis != null ? #lists.size(l.kanjis) : 0} + ' ' + #{course.detail.kanji}"></span>
+                            </span>
+                            <span class="meta-item">
+                                <span th:text="${l.vocabularies != null ? #lists.size(l.vocabularies) : 0} + ' ' + #{course.detail.vocab}"></span>
+                            </span>
+                            <span class="meta-item">
+                                <span th:text="${l.quizzes != null ? #lists.size(l.quizzes) : 0} + ' ' + #{course.detail.quiz}"></span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="lesson-toggle">
+                        <svg class="toggle-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="lesson-content" th:id="'lesson-' + ${iterStat.index}">
+                    <div class="lesson-description" th:if="${l.description}" th:text="${l.description}"></div>
+
+                    <!-- Warning badge nếu lesson chưa có quiz (chỉ hiển thị cho owner/teacher) -->
+                    <div th:if="${isOwner and (l.quizzes == null || #lists.isEmpty(l.quizzes))}"
+                         class="lesson-warning-badge">
+                        <span th:text="#{course.detail.lessonNoQuizWarning}">This lesson has no quiz yet</span>
+                    </div>
+
+                    <!-- Grammar Section -->
+                    <div class="content-section" th:if="${l.grammars != null && !#lists.isEmpty(l.grammars)}">
+                        <div class="section-header">
+                            <span class="section-name" th:text="#{course.detail.grammarPoints}">Grammar Points</span>
+                        </div>
+                        <div class="content-items">
+                            <div th:each="g : ${l.grammars}" class="content-item">
+                                <span class="item-title" th:text="${g.title}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kanji Section -->
+                    <div class="content-section" th:if="${l.kanjis != null && !#lists.isEmpty(l.kanjis)}">
+                        <div class="section-header">
+                            <span class="section-name" th:text="#{course.detail.kanji}">Kanji</span>
+                        </div>
+                        <div class="content-items">
+                            <div th:each="k : ${l.kanjis}" class="content-item">
+                                <span class="item-title kanji-char" th:text="${k.character}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vocabulary Section -->
+                    <div class="content-section" th:if="${l.vocabularies != null && !#lists.isEmpty(l.vocabularies)}">
+                        <div class="section-header">
+                            <span class="section-name" th:text="#{course.detail.vocabulary}">Vocabulary</span>
+                        </div>
+                        <div class="content-items">
+                            <div th:each="v : ${l.vocabularies}" class="content-item">
+                                <span class="item-title" th:text="${v.word}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Section (chỉ hiển thị thông tin, không có nút View Quiz) -->
+                    <div class="content-section" th:if="${l.quizzes != null && !#lists.isEmpty(l.quizzes)}">
+                        <div class="section-header">
+                            <span class="section-name" th:text="#{course.detail.quizzes}">Quizzes</span>
+                        </div>
+                        <div class="content-items">
+                            <div th:each="q : ${l.quizzes}" class="content-item">
+                                <span class="item-title" th:text="${q.title}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="lesson-actions">
+                        <!-- Kiểm tra unlock status cho student -->
+                        <div th:if="${isEnrolled && !isOwner && lessonUnlockStatus != null}" class="lesson-unlock-container">
+                            <!-- Unlock Status Badge -->
+                            <div class="lesson-header-top">
+                                <div class="unlock-status-badge" th:if="${lessonUnlockStatus.containsKey(l.lessonID)}">
+                                    <span th:if="${lessonUnlockStatus.get(l.lessonID) == true}" class="status-icon status-icon-unlocked">✓</span>
+                                    <span th:if="${lessonUnlockStatus.get(l.lessonID) == false}" class="status-icon status-icon-locked">🔒</span>
+                                    <span class="status-text" th:text="${lessonUnlockStatus.get(l.lessonID) == true ? 'Đã mở khóa' : 'Chưa mở khóa'}"></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Locked Message -->
+                            <div class="lesson-locked-message" th:if="${lessonUnlockStatus.containsKey(l.lessonID) && lessonUnlockStatus.get(l.lessonID) == false}">
+                                <span class="message-icon">⚠️</span>
+                                <span class="message-text">Hoàn thành quiz bài học trước (>= 70%) để mở khóa bài này</span>
+                            </div>
+                            
+                            <!-- Lesson đã unlock -->
+                            <a th:if="${lessonUnlockStatus.containsKey(l.lessonID) && lessonUnlockStatus.get(l.lessonID) == true}"
+                               th:href="@{'/courses/' + ${course.courseID} + '/lessons/' + ${l.lessonID} + '/detail'}"
+                               class="btn btn-primary lesson-btn-unlocked" sec:authorize="isAuthenticated()" th:text="#{course.detail.viewFullLesson}">
+                                View Full Lesson
+                            </a>
+                            <!-- Lesson chưa unlock -->
+                            <div th:if="${lessonUnlockStatus.containsKey(l.lessonID) && lessonUnlockStatus.get(l.lessonID) == false}" 
+                                 class="btn btn-primary lesson-btn-locked">
+                                🔒 Chưa mở khóa
+                            </div>
+                        </div>
+                        <!-- Owner hoặc chưa có unlock status (fallback) -->
+                        <a th:if="${isOwner || lessonUnlockStatus == null || !lessonUnlockStatus.containsKey(l.lessonID)}"
+                           th:href="@{'/courses/' + ${course.courseID} + '/lessons/' + ${l.lessonID} + '/detail'}"
+                           class="btn btn-primary" sec:authorize="isAuthenticated()" th:text="#{course.detail.viewFullLesson}">
+                            View Full Lesson
+                        </a>
+                        <a th:href="@{/login}" class="btn btn-primary" sec:authorize="isAnonymous()" th:text="#{course.detail.loginToView}">
+                            Log in to view
+                        </a>
+
+                        <!-- Delete lesson -->
+                        <form th:action="@{'/teacher/lesson/delete/' + ${l.lessonID}}"
+                              method="post"
+                              th:onsubmit="'return confirm(\'' + #{course.detail.confirmDeleteLesson} + '\');'"
+                              style="display: inline;"
+                              sec:authorize="isAuthenticated()"
+                              th:if="${isOwner}">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button type="submit" class="btn btn-danger btn-sm" th:text="#{course.detail.deleteBtn}">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(lessons)}" class="empty-state">
+                <p th:text="#{course.detail.noLessons}">No lessons yet.</p>
+            </div>
+        </div>
+        
+        <!-- Pagination Controls -->
+        <div th:if="${totalPages != null && totalPages > 1}" class="pagination-wrapper" style="margin-top: 2rem; display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+            <div class="pagination-info" style="color: #94a3b8; font-size: 0.875rem;">
+                <span th:text="#{pagination.showing}">Showing</span>
+                <span th:text="${currentPage * pageSize + 1}">1</span>
+                <span th:text="#{pagination.to}">to</span>
+                <span th:text="${#numbers.formatInteger(currentPage * pageSize + #lists.size(lessons), 0)}">9</span>
+                <span th:text="#{pagination.of}">of</span>
+                <span th:text="${totalLessons}">0</span>
+                <span th:text="#{pagination.entries}">entries</span>
+            </div>
+            
+            <div class="pagination-controls" style="display: flex; gap: 0.5rem; align-items: center;">
+                <!-- First Page Button -->
+                <a th:href="@{'/courses/detail/' + ${course.courseID} + '?page=0'}"
+                   th:classappend="${currentPage == 0} ? 'disabled' : ''"
+                   th:attr="aria-disabled=${currentPage == 0}"
+                   class="pagination-btn"
+                   style="padding: 0.5rem 1rem; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 0.5rem; text-decoration: none; transition: all 0.2s;">
+                    <span>«</span> <span th:text="#{pagination.first}">First</span>
+                </a>
+                
+                <!-- Previous Page Button -->
+                <a th:href="@{'/courses/detail/' + ${course.courseID} + '?page=' + ${currentPage - 1}}"
+                   th:classappend="${currentPage == 0} ? 'disabled' : ''"
+                   th:attr="aria-disabled=${currentPage == 0}"
+                   class="pagination-btn"
+                   style="padding: 0.5rem 1rem; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 0.5rem; text-decoration: none; transition: all 0.2s;">
+                    <span>‹</span> <span th:text="#{pagination.previous}">Previous</span>
+                </a>
+                
+                <!-- Page Info -->
+                <span style="color: #e2e8f0; font-weight: 600; padding: 0 1rem;">
+                    <span th:text="#{pagination.page}">Page</span>
+                    <span th:text="${currentPage + 1}">1</span>
+                    <span th:text="#{pagination.of}">of</span>
+                    <span th:text="${totalPages}">1</span>
+                </span>
+                
+                <!-- Next Page Button -->
+                <a th:href="@{'/courses/detail/' + ${course.courseID} + '?page=' + ${currentPage + 1}}"
+                   th:classappend="${currentPage >= totalPages - 1} ? 'disabled' : ''"
+                   th:attr="aria-disabled=${currentPage >= totalPages - 1}"
+                   class="pagination-btn"
+                   style="padding: 0.5rem 1rem; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 0.5rem; text-decoration: none; transition: all 0.2s;">
+                    <span th:text="#{pagination.next}">Next</span> <span>›</span>
+                </a>
+                
+                <!-- Last Page Button -->
+                <a th:href="@{'/courses/detail/' + ${course.courseID} + '?page=' + ${totalPages - 1}}"
+                   th:classappend="${currentPage >= totalPages - 1} ? 'disabled' : ''"
+                   th:attr="aria-disabled=${currentPage >= totalPages - 1}"
+                   class="pagination-btn"
+                   style="padding: 0.5rem 1rem; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 0.5rem; text-decoration: none; transition: all 0.2s;">
+                    <span th:text="#{pagination.last}">Last</span> <span>»</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feedback Section -->
+    <section class="feedback-section">
+        <div class="feedback-header">
+            <h2 class="section-title" th:text="#{course.detail.feedback.title}">Student Feedback</h2>
+        </div>
+
+        <!-- Feedback Summary -->
+        <div class="feedback-summary" id="feedback-summary">
+            <div class="rating-overview">
+                <div class="average-rating">
+                    <div class="rating-number" id="average-rating">0.0</div>
+                    <div class="rating-stars" id="rating-stars">
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                        <span class="star">★</span>
+                    </div>
+                </div>
+                <div class="rating-breakdown">
+                    <div class="rating-bar" data-rating="5">
+                        <span class="rating-label">5 ★</span>
+                        <div class="rating-bar-fill" id="rating-bar-5"></div>
+                        <span class="rating-count" id="rating-count-5">0</span>
+                    </div>
+                    <div class="rating-bar" data-rating="4">
+                        <span class="rating-label">4 ★</span>
+                        <div class="rating-bar-fill" id="rating-bar-4"></div>
+                        <span class="rating-count" id="rating-count-4">0</span>
+                    </div>
+                    <div class="rating-bar" data-rating="3">
+                        <span class="rating-label">3 ★</span>
+                        <div class="rating-bar-fill" id="rating-bar-3"></div>
+                        <span class="rating-count" id="rating-count-3">0</span>
+                    </div>
+                    <div class="rating-bar" data-rating="2">
+                        <span class="rating-label">2 ★</span>
+                        <div class="rating-bar-fill" id="rating-bar-2"></div>
+                        <span class="rating-count" id="rating-count-2">0</span>
+                    </div>
+                    <div class="rating-bar" data-rating="1">
+                        <span class="rating-label">1 ★</span>
+                        <div class="rating-bar-fill" id="rating-bar-1"></div>
+                        <span class="rating-count" id="rating-count-1">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="feedback-stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="total-feedback">0</span>
+                    <span class="stat-label" th:text="#{course.detail.feedback.totalReviews}">Total Reviews</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Form - Only show for enrolled users who completed course or course owner -->
+        <div th:if="${isEnrolled || isOwner}" class="feedback-form-container" id="feedback-form-container">
+            <div class="feedback-form-header">
+                <h3 th:text="#{course.detail.feedback.writeReview}">Write a Review</h3>
+                <button type="button" class="btn-toggle-form" id="toggle-feedback-form" th:text="#{course.detail.feedback.toggleForm}">Write Review</button>
+            </div>
+
+            <!-- Show completion requirement message for enrolled students who haven't completed the course -->
+            <div th:if="${isEnrolled && !isOwner && (courseProgress == null || courseProgress < 100)}" class="completion-requirement-message">
+                <div class="requirement-icon">📚</div>
+                <p th:text="#{course.detail.feedback.requirement(${courseProgress != null ? courseProgress : 0})}">Bạn cần hoàn thành 100% khóa học trước khi có thể gửi đánh giá.</p>
+            </div>
+
+            <form th:if="${isOwner || (isEnrolled && courseProgress != null && courseProgress >= 100)}" class="feedback-form" id="feedback-form" style="display: none;">
+                <div class="rating-input">
+                    <label th:text="#{course.detail.feedback.yourRating}">Your Rating:</label>
+                    <div class="star-rating">
+                        <input type="radio" id="star1" name="rating" value="1" />
+                        <label for="star1" class="star-label">★</label>
+                        <input type="radio" id="star2" name="rating" value="2" />
+                        <label for="star2" class="star-label">★</label>
+                        <input type="radio" id="star3" name="rating" value="3" />
+                        <label for="star3" class="star-label">★</label>
+                        <input type="radio" id="star4" name="rating" value="4" />
+                        <label for="star4" class="star-label">★</label>
+                        <input type="radio" id="star5" name="rating" value="5" />
+                        <label for="star5" class="star-label">★</label>
+                    </div>
+                </div>
+
+                <div class="comment-input">
+                    <label for="feedback-content" th:text="#{course.detail.feedback.yourComment}">Your Comment (Optional):</label>
+                    <textarea id="feedback-content" name="content" rows="4" maxlength="1000"
+                              th:placeholder="#{course.detail.feedback.commentPlaceholder}"></textarea>
+                    <div class="char-count">
+                        <span id="char-count">0</span>/1000
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="submit-feedback" th:text="#{course.detail.feedback.submit}">Submit Review</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-feedback" th:text="#{course.detail.feedback.cancel}">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Feedback List -->
+        <div class="feedback-list" id="feedback-list">
+            <div class="feedback-loading" id="feedback-loading">
+                <div class="loading-spinner"></div>
+                <span th:text="#{course.detail.feedback.loading}">Loading reviews...</span>
+            </div>
+        </div>
+
+        <!-- Load More Button -->
+        <div class="load-more-container" id="load-more-container" style="display: none;">
+            <button class="btn btn-secondary" id="load-more-feedback" th:text="#{course.detail.feedback.loadMore}">Load More Reviews</button>
+        </div>
+    </section>
+
+    <!-- Message if not enrolled -->
+    <div th:if="${!isEnrolled && !isOwner}" class="text-center text-slate-500 mt-8">
+        <p th:text="#{course.detail.enrollMessage}">Please enroll in this course to view lessons.</p>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{Home/footer :: footer}"></div>
+
+<script th:src="@{/js/nav.js}"></script>
+<script th:src="@{/js/course-feedback.js}"></script>
+
+<script>
+    function toggleLesson(index) {
+        const content = document.getElementById('lesson-' + index);
+        const header = content.previousElementSibling;
+        const icon = header.querySelector('.toggle-icon');
+
+        if (content.classList.contains('expanded')) {
+            content.classList.remove('expanded');
+            icon.style.transform = 'rotate(0deg)';
+        } else {
+            content.classList.add('expanded');
+            icon.style.transform = 'rotate(180deg)';
+        }
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('enrollModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    // Remove 'enrolled' parameter from URL after showing modal (to prevent re-showing on page refresh)
+    window.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('enrolled')) {
+            // Remove the 'enrolled' parameter
+            urlParams.delete('enrolled');
+            
+            // Build new URL
+            const newUrl = window.location.pathname + 
+                (urlParams.toString() ? '?' + urlParams.toString() : '');
+            
+            // Replace URL without reloading page
+            window.history.replaceState({}, document.title, newUrl);
+        }
+    });
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('enrollModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    }
+</script>
+
+<style>
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    .modal-card {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 24px;
+        padding: 3rem;
+        max-width: 480px;
+        width: 90%;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        text-align: center;
+        animation: slideUp 0.4s ease-out;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(30px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-icon {
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: center;
+        animation: scaleIn 0.5s ease-out 0.2s both;
+    }
+
+    @keyframes scaleIn {
+        from {
+            transform: scale(0);
+        }
+        to {
+            transform: scale(1);
+        }
+    }
+
+    .modal-title {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+    }
+
+    .modal-message {
+        font-size: 1.125rem;
+        color: #cbd5e1;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    .modal-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .btn-modal {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-primary.btn-modal {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+    }
+
+    .btn-primary.btn-modal:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -10px rgba(59, 130, 246, 0.5);
+    }
+
+    .btn-secondary.btn-modal {
+        background: rgba(255, 255, 255, 0.1);
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary.btn-modal:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    @media (max-width: 640px) {
+        .modal-card {
+            padding: 2rem;
+            border-radius: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+        }
+
+        .modal-message {
+            font-size: 1rem;
+        }
+    }
+    .completion-requirement-message {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border: 1px solid #f59e0b;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .requirement-icon {
+        font-size: 2rem;
+        opacity: 0.8;
+    }
+
+    .completion-requirement-message p {
+        margin: 0;
+        color: #92400e;
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 640px) {
+        .completion-requirement-message {
+            flex-direction: column;
+            text-align: center;
+            gap: 0.75rem;
+        }
+    }
+    
+    /* Pagination Styles */
+    .pagination-wrapper {
+        margin-top: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .pagination-info {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+    
+    .pagination-controls {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+    
+    .pagination-btn {
+        padding: 0.5rem 1rem;
+        background: #1e293b;
+        color: #e2e8f0;
+        border: 1px solid #334155;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .pagination-btn:hover:not(.disabled) {
+        background: #334155;
+        border-color: #475569;
+        transform: translateY(-1px);
+    }
+    
+    .pagination-btn.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+    
+    @media (max-width: 640px) {
+        .pagination-controls {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .pagination-btn {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.8rem;
+        }
+    }
+</style>
+
+</body>
+</html>

@@ -1,0 +1,859 @@
+/* Lesson detail page specific styles */
+.lesson-header {
+    margin-bottom: 1rem;
+}
+
+.lesson-back-link {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.25rem;
+    background-color: rgba(255, 255, 255, 0.1);
+    text-decoration: none;
+    color: #e2e8f0;
+}
+
+.lesson-layout {
+    margin-top: 1rem;
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .lesson-layout {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.lesson-sidebar {
+    padding-top: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .lesson-sidebar {
+        grid-column: span 1 / span 1;
+    }
+}
+
+.lesson-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.lesson-sidebar a {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.05);
+    text-decoration: none;
+    color: #e2e8f0;
+}
+
+.lesson-content {
+    padding-top: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .lesson-content {
+        grid-column: span 3 / span 3;
+    }
+}
+
+.lesson-content > * + * {
+    margin-top: 1.5rem;
+}
+
+.lesson-info-card {
+    border-radius: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 1.25rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.lesson-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.lesson-description {
+    color: #cbd5e1;
+    margin-top: 0.5rem;
+}
+
+.lesson-section {
+    border-radius: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 1.25rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.lesson-video-container {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+}
+
+.lesson-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.lesson-section-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.lesson-section-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.lesson-section-empty {
+    color: #94a3b8;
+}
+
+/* Vocabulary Styles */
+.vocabulary-container {
+    margin-top: 1rem;
+}
+
+.vocabulary-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.vocabulary-card {
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 1rem;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.vocabulary-card:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.vocab-image-container {
+    width: 100%;
+    height: 150px;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vocab-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vocab-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.vocab-word-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.vocab-word {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.4;
+    flex: 1;
+}
+
+.vocab-speaker-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    transition: all 0.2s ease;
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.vocab-speaker-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #60a5fa;
+    transform: scale(1.1);
+}
+
+.vocab-speaker-btn:active {
+    transform: scale(0.95);
+}
+
+.speaker-icon {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.vocab-reading {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    font-style: italic;
+}
+
+.vocab-meaning {
+    font-size: 1rem;
+    color: #e2e8f0;
+    font-weight: 500;
+}
+
+.vocab-example {
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.example-label {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.example-text {
+    font-size: 0.875rem;
+    color: #cbd5e1;
+    line-height: 1.5;
+    font-style: italic;
+}
+
+@media (max-width: 640px) {
+    .vocabulary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Kanji Styles */
+.kanji-container {
+    margin-top: 1rem;
+}
+
+.kanji-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.kanji-card {
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+}
+
+.kanji-card:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.kanji-character {
+    font-size: 4rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+    font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+}
+
+.kanji-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.kanji-readings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.kanji-onyomi {
+    color: #60a5fa;
+}
+
+.kanji-kunyomi {
+    color: #34d399;
+}
+
+.kanji-meaning {
+    font-size: 0.875rem;
+    color: #cbd5e1;
+    font-weight: 500;
+}
+
+/* Kanji Modal Styles */
+.kanji-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+}
+
+.kanji-modal-content {
+    background-color: rgba(30, 41, 59, 0.95);
+    margin: 5% auto;
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+    position: relative;
+    animation: modalFadeIn 0.3s ease;
+}
+
+.kanji-modal-close {
+    color: #cbd5e1;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.2s;
+}
+
+.kanji-modal-close:hover,
+.kanji-modal-close:focus {
+    color: #ffffff;
+}
+
+.kanji-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-kanji-character {
+    font-size: 5rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+    font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    min-width: 120px;
+    text-align: center;
+}
+
+.modal-kanji-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.modal-reading {
+    font-size: 1rem;
+    color: #cbd5e1;
+}
+
+.modal-reading:first-of-type {
+    color: #60a5fa;
+}
+
+.modal-reading:last-of-type {
+    color: #34d399;
+}
+
+.modal-meaning {
+    font-size: 1.125rem;
+    color: #ffffff;
+    font-weight: 600;
+    margin-top: 0.5rem;
+}
+
+.kanji-stroke-container {
+    margin-top: 1.5rem;
+}
+
+.kanji-stroke-svg {
+    width: 100%;
+    height: 300px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.kanji-stroke-svg svg {
+    width: 100%;
+    height: 100%;
+    max-width: 300px;
+    max-height: 300px;
+}
+
+.kanji-stroke-svg path {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 1;
+}
+
+.kanji-stroke-svg .stroke-number {
+    font-family: 'Arial', 'Helvetica', sans-serif;
+    font-weight: bold;
+    fill: #22c55e;
+    font-size: 12px;
+    pointer-events: none;
+    user-select: none;
+}
+
+.kanji-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.stroke-counter {
+    color: #cbd5e1;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .kanji-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+    
+    .kanji-character {
+        font-size: 3rem;
+    }
+    
+    .kanji-modal-content {
+        width: 95%;
+        padding: 1.5rem;
+    }
+    
+    .modal-kanji-character {
+        font-size: 3.5rem;
+        min-width: 80px;
+    }
+    
+    .kanji-modal-header {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+/* Materials Styles */
+.materials-container {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.grammar-section {
+    margin-bottom: 1rem;
+}
+
+.grammar-section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 0.75rem;
+}
+
+.grammar-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.grammar-item {
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.grammar-item:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.grammar-item.active {
+    border-color: rgba(96, 165, 250, 0.4);
+    background-color: rgba(96, 165, 250, 0.05);
+}
+
+.grammar-header {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    transition: background-color 0.2s ease;
+    color: #ffffff;
+}
+
+.grammar-header:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.grammar-header.active {
+    background-color: rgba(96, 165, 250, 0.1);
+}
+
+.grammar-header-content {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+.grammar-point {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.grammar-arrow {
+    width: 20px;
+    height: 20px;
+    color: #94a3b8;
+    transition: transform 0.3s ease, color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.grammar-item.active .grammar-arrow {
+    transform: rotate(180deg);
+    color: #60a5fa;
+}
+
+.grammar-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-out;
+}
+
+.grammar-item.active .grammar-content {
+    max-height: 2000px;
+    transition: max-height 0.5s ease-in;
+}
+
+.grammar-body {
+    padding: 0 1.25rem 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.grammar-description {
+    font-size: 0.9375rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+}
+
+.grammar-description p {
+    margin: 0;
+}
+
+.grammar-text {
+    margin-bottom: 1rem;
+}
+
+.grammar-example {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.example-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.example-icon {
+    width: 18px;
+    height: 18px;
+    color: #60a5fa;
+    flex-shrink: 0;
+}
+
+.example-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #60a5fa;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.example-content {
+    background-color: rgba(96, 165, 250, 0.05);
+    border: 1px solid rgba(96, 165, 250, 0.2);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-top: 0.5rem;
+}
+
+.example-content {
+    color: #e2e8f0;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+}
+
+.example-content p {
+    margin: 0;
+    color: #e2e8f0;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+}
+
+.example-content p:not(:last-child) {
+    margin-bottom: 0.75rem;
+}
+
+.example-content > * {
+    margin: 0;
+}
+
+.example-content > *:not(:last-child) {
+    margin-bottom: 0.75rem;
+}
+
+.example-item {
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.example-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.example-japanese {
+    font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    font-size: 1rem;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+    line-height: 1.8;
+}
+
+.example-text-full {
+    font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    font-size: 1rem;
+    color: #ffffff;
+    line-height: 1.8;
+}
+
+.example-translation {
+    display: block;
+    margin-top: 0.5rem;
+    color: #cbd5e1;
+    font-size: 0.9375rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.example-placeholder {
+    background-color: rgba(148, 163, 184, 0.05);
+    border-color: rgba(148, 163, 184, 0.2);
+}
+
+.example-placeholder-text {
+    color: #94a3b8 !important;
+    font-style: italic;
+    font-size: 0.875rem;
+}
+
+.materials-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.material-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+    gap: 1rem;
+}
+
+.material-item:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.material-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+}
+
+.material-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background-color: rgba(96, 165, 250, 0.1);
+    color: #60a5fa;
+    flex-shrink: 0;
+}
+
+.material-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.material-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+}
+
+.material-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+}
+
+.material-description {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.material-download-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.5rem;
+    background-color: rgba(96, 165, 250, 0.1);
+    color: #60a5fa;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(96, 165, 250, 0.2);
+    white-space: nowrap;
+}
+
+.material-download-btn:hover {
+    background-color: rgba(96, 165, 250, 0.2);
+    border-color: rgba(96, 165, 250, 0.4);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(96, 165, 250, 0.2);
+}
+
+.material-download-btn:active {
+    transform: translateY(0);
+}
+
+.material-download-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+@media (max-width: 640px) {
+    .material-item {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .material-download-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .grammar-header {
+        padding: 0.875rem 1rem;
+    }
+
+    .grammar-body {
+        padding: 0 1rem 1rem 1rem;
+    }
+
+    .grammar-point {
+        font-size: 1rem;
+    }
+}
+

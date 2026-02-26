@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Hướng dẫn tạo file Excel Template cho Vocabulary</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #667eea;
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .step {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Hướng dẫn tạo file Excel Template cho Vocabulary</h1>
+        
+        <div class="note">
+            <strong>📥 Tải file mẫu:</strong> 
+            <a href="/templates/vocabulary_template.csv" download="vocabulary_template.csv" style="color: #2196F3; font-weight: bold; text-decoration: underline;">
+                Nhấn vào đây để tải file CSV mẫu
+            </a>
+            <br><br>
+            <strong>⚠️ Lưu ý:</strong> Sau khi tải file CSV, mở bằng Excel và lưu lại dưới dạng .xlsx trước khi import.
+        </div>
+
+        <h2>1. Cấu trúc file Excel</h2>
+        <p>Tạo file Excel (.xlsx) với cấu trúc sau:</p>
+        
+        <h3>Sheet 1: "Hướng dẫn sử dụng"</h3>
+        <p>Chứa hướng dẫn cho người dùng (tùy chọn)</p>
+
+        <h3>Sheet 2: "Từ vựng mẫu" (hoặc tên bất kỳ)</h3>
+        <p>Dòng đầu tiên (Header) phải có 4 cột:</p>
+        
+        <table>
+            <tr>
+                <th>Word</th>
+                <th>Meaning</th>
+                <th>Reading</th>
+                <th>Example</th>
+            </tr>
+            <tr>
+                <td>食べる</td>
+                <td>Ăn</td>
+                <td>たべる</td>
+                <td>りんごを食べる (Ăn táo)</td>
+            </tr>
+            <tr>
+                <td>飲む</td>
+                <td>Uống</td>
+                <td>のむ</td>
+                <td>水を飲む (Uống nước)</td>
+            </tr>
+            <tr>
+                <td>学校</td>
+                <td>Trường học</td>
+                <td>がっこう</td>
+                <td>学校に行く (Đi đến trường)</td>
+            </tr>
+            <tr>
+                <td>本</td>
+                <td>Sách</td>
+                <td>ほん</td>
+                <td>本を読む (Đọc sách)</td>
+            </tr>
+        </table>
+
+        <h2>2. Quy tắc</h2>
+        <ul>
+            <li><strong>Cột Word:</strong> Bắt buộc - Từ vựng tiếng Nhật</li>
+            <li><strong>Cột Meaning:</strong> Tùy chọn - Nghĩa tiếng Việt</li>
+            <li><strong>Cột Reading:</strong> Tùy chọn - Cách đọc (Hiragana/Katakana)</li>
+            <li><strong>Cột Example:</strong> Tùy chọn - Câu ví dụ</li>
+            <li>Tên cột phải chính xác: <code>Word</code>, <code>Meaning</code>, <code>Reading</code>, <code>Example</code></li>
+            <li>Các dòng trống sẽ bị bỏ qua</li>
+            <li>Tối đa 500 từ vựng mỗi file</li>
+        </ul>
+
+        <h2>3. Cách sử dụng</h2>
+        <div class="step">
+            <strong>Bước 1:</strong> Tạo file Excel theo cấu trúc trên
+        </div>
+        <div class="step">
+            <strong>Bước 2:</strong> Lưu file với định dạng <code>.xlsx</code>
+        </div>
+        <div class="step">
+            <strong>Bước 3:</strong> Trong trang tạo/sửa lesson, ở phần Vocabulary, nhấn nút "Import Excel"
+        </div>
+        <div class="step">
+            <strong>Bước 4:</strong> Chọn file Excel và nhấn "Import vào form"
+        </div>
+        <div class="step">
+            <strong>Bước 5:</strong> Kiểm tra từ vựng đã được thêm vào form
+        </div>
+        <div class="step">
+            <strong>Bước 6:</strong> Nhấn "Save" để lưu bài học cùng với từ vựng
+        </div>
+
+        <h2>4. Ví dụ dữ liệu mẫu</h2>
+        <p>Dưới đây là một số từ vựng mẫu bạn có thể sử dụng:</p>
+        
+        <table>
+            <tr>
+                <th>Word</th>
+                <th>Meaning</th>
+                <th>Reading</th>
+                <th>Example</th>
+            </tr>
+            <tr>
+                <td>行く</td>
+                <td>Đi</td>
+                <td>いく</td>
+                <td>東京に行く (Đi Tokyo)</td>
+            </tr>
+            <tr>
+                <td>来る</td>
+                <td>Đến</td>
+                <td>くる</td>
+                <td>友達が来る (Bạn đến)</td>
+            </tr>
+            <tr>
+                <td>見る</td>
+                <td>Xem, nhìn</td>
+                <td>みる</td>
+                <td>テレビを見る (Xem TV)</td>
+            </tr>
+            <tr>
+                <td>聞く</td>
+                <td>Nghe</td>
+                <td>きく</td>
+                <td>音楽を聞く (Nghe nhạc)</td>
+            </tr>
+            <tr>
+                <td>話す</td>
+                <td>Nói</td>
+                <td>はなす</td>
+                <td>日本語を話す (Nói tiếng Nhật)</td>
+            </tr>
+        </table>
+
+        <div class="note">
+            <strong>💡 Mẹo:</strong> Bạn có thể copy bảng trên và paste trực tiếp vào Excel!
+        </div>
+    </div>
+</body>
+</html>

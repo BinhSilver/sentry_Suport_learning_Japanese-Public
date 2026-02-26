@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="#{lesson.manage.quiz.createFor} + ' — ' + ${lesson.title}">Create Quiz</title>
+
+    <!-- CSS -->
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/quiz-form.css}" rel="stylesheet" />
+
+    <!-- CSRF -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    
+    <!-- Set isTeacherOrAdmin = true vì trang này chỉ owner mới truy cập được -->
+    <script>
+        window.isTeacherOrAdmin = true;
+    </script>
+</head>
+
+<body>
+    <div th:replace="~{Home/nav :: nav}"></div>
+
+    <main class="max-w-5xl"
+          th:attr="data-course-id=${lesson.course.courseID},data-lesson-id=${lesson.lessonID},data-msg-back-without-quiz=#{lesson.manage.quiz.backWithoutQuizWarning}">
+        <!-- HEADER -->
+        <div class="form-header">
+            <div>
+                <h2 class="text-xl font-semibold">
+                    <span th:text="#{lesson.manage.quiz.createFor}">Create Quiz for</span>:
+                    <span th:text="${lesson.title}">Lesson title</span>
+                </h2>
+                <p class="subtitle" th:text="${lesson.course.title}">Course title</p>
+            </div>
+            <div class="header-actions">
+                <a th:href="@{'/courses/' + ${lesson.course.courseID} + '/lessons/create'}"
+                   id="backToLessonsLink"
+                   class="btn btn-secondary">
+                    ← <span th:text="#{lesson.manage.backToLessons}">Back to lessons</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- QUIZ FORM SECTION -->
+        <section id="quizFormSection" class="quiz-form-section">
+            <form id="quizCreateForm">
+                <!-- Lesson/Quiz context -->
+                <input type="hidden" id="quizLessonId" th:value="${lesson.lessonID}" />
+                <input type="hidden" id="lessonId" th:value="${lesson.lessonID}" />
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                <!-- Quiz Title -->
+                <div class="form-section">
+                    <div class="form-section-title" th:text="#{lesson.manage.quiz.title}">Quiz Title</div>
+                    <input type="text"
+                           id="quizTitle"
+                           class="form-input"
+                           required
+                           th:placeholder="#{lesson.manage.quiz.titlePlaceholder}">
+                </div>
+
+                <!-- Quiz Time Limit -->
+                <div class="form-section">
+                    <div class="form-section-title">Thời gian làm bài (giây)</div>
+                    <input type="number"
+                           id="quizTimeLimit"
+                           class="form-input"
+                           value="300"
+                           min="10"
+                           max="3600"
+                           required
+                           placeholder="Nhập thời gian làm bài (giây)">
+                    <p class="form-hint">Thời gian tổng để hoàn thành toàn bộ quiz (ví dụ: 300 giây = 5 phút)</p>
+                </div>
+
+                <!-- Questions -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <div class="form-section-title" th:text="#{lesson.manage.quiz.questions}">Questions</div>
+                        <button type="button" 
+                                id="importQuizBtn" 
+                                class="btn-import-quiz"
+                                th:text="#{lesson.manage.quiz.import}">
+                            Import từ Excel
+                        </button>
+                    </div>
+                    <div id="questionsContainer"></div>
+                    <button type="button"
+                            id="addQuestionBtn"
+                            class="btn-add-question"
+                            th:text="#{lesson.manage.quiz.addQuestion}">
+                        + Add Question
+                    </button>
+                </div>
+
+                <!-- Submit -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:text="#{lesson.manage.quiz.create}">
+                        Create Quiz
+                    </button>
+                    <a th:href="@{'/courses/' + ${lesson.course.courseID} + '/lessons/create'}"
+                       class="btn btn-secondary"
+                       th:text="#{lesson.manage.quiz.cancel}">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </section>
+
+        <!-- QUIZ LIST (for this lesson) -->
+        <section class="lesson-section" style="margin-top: 2rem;">
+            <h3 class="lesson-section-title" th:text="#{lesson.detail.quiz}">Quiz</h3>
+            <div id="quizList">
+                <!-- Will be filled by quiz-form.js -->
+            </div>
+        </section>
+
+        <!-- IMPORT QUIZ MODAL (reused from manage-lessons) -->
+        <div id="importQuizModal" class="modal-overlay" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" th:text="#{lesson.manage.import.title}">Import Quiz from Excel</h3>
+                    <button type="button" id="closeImportModal" class="btn-close-modal">×</button>
+                </div>
+
+                <form id="importQuizForm">
+                    <div class="form-group">
+                        <label class="form-label" th:text="#{lesson.manage.import.selectFile}">Select Excel File
+                            (.xlsx)</label>
+                        <input type="file" id="excelFile" name="file" accept=".xlsx" class="form-input" required>
+                        <p class="text-hint" th:text="#{lesson.manage.import.hint}">
+                            File Excel phải có định dạng .xlsx. Mỗi sheet trong file = 1 quiz.
+                        </p>
+                    </div>
+
+                    <div id="importProgress" class="import-progress" style="display: none;">
+                        <p th:text="#{lesson.manage.import.progress}">Đang import quiz, vui lòng đợi...</p>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary" th:text="#{lesson.manage.import.submit}">Import
+                            Quiz</button>
+                        <button type="button" id="cancelImportBtn" class="btn btn-secondary"
+                                th:text="#{lesson.manage.import.cancel}">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{Home/footer :: footer}"></div>
+
+    <!-- JS -->
+    <script th:src="@{/js/nav.js}"></script>
+    <script th:src="@{/js/quiz-create.js}"></script>
+    <script th:src="@{/js/quiz-form.js}"></script>
+</body>
+
+</html>
+
+

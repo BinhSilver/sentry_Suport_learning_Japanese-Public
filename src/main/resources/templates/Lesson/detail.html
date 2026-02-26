@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${lesson.title} + ' - ' + #{lesson.detail.titleSuffix}">Lesson Details</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/lesson/lesson-detail.css}" rel="stylesheet" />
+</head>
+
+<body>
+
+    <div th:replace="~{Home/nav :: nav}"></div>
+
+    <main class="max-w-5xl">
+
+        <!-- Back -->
+        <div class="lesson-header">
+            <a th:href="@{'/courses/detail/' + ${lesson.course.courseID}}" class="lesson-back-link"
+                th:text="'◀ ' + #{lesson.detail.backToCourse}">
+                ◀ Back to Course
+            </a>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div th:if="${param.success}" class="alert alert-success">
+            <span th:text="${param.success[0]}"></span>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-error">
+            <span th:text="${param.error[0]}"></span>
+        </div>
+
+        <!-- Lesson Info -->
+        <div class="lesson-info-card">
+            <div class="lesson-info-header">
+                <div style="flex: 1;">
+                    <h1 class="lesson-title" th:text="${lesson.title}"></h1>
+                    <p class="lesson-description" th:text="${lesson.description}"></p>
+
+                    <!-- Lesson completion status (if already completed) -->
+                    <div class="lesson-completion-section" sec:authorize="isAuthenticated()" th:if="${isLessonCompleted}">
+                        <div class="lesson-completed-badge">
+                            <span class="completed-icon">✓</span>
+                            <span th:text="#{lesson.progress.lessonCompleted}">Lesson completed</span>
+                        </div>
+                    </div>
+
+                    <!-- Owner Actions -->
+                    <div th:if="${isOwner}" class="lesson-actions">
+                        <a th:href="@{'/courses/' + ${lesson.course.courseID} + '/lessons/create'}"
+                            class="btn btn-secondary" th:text="#{lesson.detail.editLesson}">
+                            Edit Lesson
+                        </a>
+
+                        <form th:action="@{/lessons/{lessonId}/delete(lessonId=${lesson.lessonID})}" method="post"
+                            style="display: inline;"
+                            th:onsubmit="'return confirm(\'' + #{lesson.detail.confirmDelete} + '\');'">
+                            <button type="submit" class="btn btn-danger" th:text="#{lesson.detail.deleteLesson}">Delete
+                                Lesson</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== PROGRESS INDICATOR ===================== -->
+            <div class="lesson-progress-indicator" sec:authorize="isAuthenticated()" th:if="${isEnrolled != null && isEnrolled && !isOwner}">
+                <div class="progress-steps">
+                    <!-- Step 1: Video -->
+                    <div class="progress-step" th:classappend="${videoWatched} ? 'step-completed' : 'step-pending'">
+                        <div class="step-icon">
+                            <span th:if="${videoWatched}" class="step-icon-check">✓</span>
+                            <span th:unless="${videoWatched}" class="step-icon-pending">○</span>
+                        </div>
+                        <div class="step-label">Xem Video</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <!-- Step 2: Quiz -->
+                    <div class="progress-step" th:classappend="${canAccessNextLesson != null && canAccessNextLesson} ? 'step-completed' : (videoWatched ? 'step-in-progress' : 'step-pending')">
+                        <div class="step-icon">
+                            <span th:if="${canAccessNextLesson != null && canAccessNextLesson}" class="step-icon-check">✓</span>
+                            <span th:if="${videoWatched && (canAccessNextLesson == null || !canAccessNextLesson)}" class="step-icon-progress">⏳</span>
+                            <span th:if="${!videoWatched}" class="step-icon-pending">○</span>
+                        </div>
+                        <div class="step-label">Làm Quiz</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <!-- Step 3: Complete -->
+                    <div class="progress-step" th:classappend="${isLessonCompleted} ? 'step-completed' : 'step-pending'">
+                        <div class="step-icon">
+                            <span th:if="${isLessonCompleted}" class="step-icon-check">✓</span>
+                            <span th:unless="${isLessonCompleted}" class="step-icon-pending">○</span>
+                        </div>
+                        <div class="step-label">Hoàn thành</div>
+                    </div>
+                </div>
+                <div class="progress-bar-simple">
+                    <div class="progress-bar-fill" th:attr="data-progress=${videoWatched ? ((canAccessNextLesson != null && canAccessNextLesson) ? (isLessonCompleted ? 100 : 75) : 50) : 0}"></div>
+                    <div class="progress-percentage" th:text="${videoWatched ? ((canAccessNextLesson != null && canAccessNextLesson) ? (isLessonCompleted ? 100 : 75) : 50) : 0} + '%'">0%</div>
+                </div>
+            </div>
+
+            <!-- ===================== VIDEO ===================== -->
+            <section id="video" class="lesson-section">
+                <h2 class="lesson-section-title" th:text="#{lesson.detail.video}">Video</h2>
+
+                <div class="lesson-video-container">
+                    <div th:if="${lesson.videoUrl != null && !lesson.videoUrl.isEmpty()}">
+                        <!-- Check if it's a YouTube/Vimeo embed or direct video -->
+                        <div
+                            th:if="${lesson.videoUrl.contains('youtube.com') || lesson.videoUrl.contains('youtu.be') || lesson.videoUrl.contains('vimeo.com')}">
+                            <!-- Embedded video (YouTube/Vimeo) -->
+                            <div class="video-embed-wrapper">
+                                <iframe th:src="${lesson.videoUrl}" frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen class="video-iframe"></iframe>
+                            </div>
+                        </div>
+
+                        <div
+                            th:unless="${lesson.videoUrl.contains('youtube.com') || lesson.videoUrl.contains('youtu.be') || lesson.videoUrl.contains('vimeo.com')}">
+                            <!-- Direct video file (S3, etc.) -->
+                            <video controls controlsList="nodownload" preload="metadata" class="lesson-video"
+                                th:attr="data-video-url=${lesson.videoUrl}">
+                                <source th:src="${lesson.videoUrl}" type="video/mp4">
+                                <source th:src="${lesson.videoUrl}" type="video/webm">
+                                <source th:src="${lesson.videoUrl}" type="video/ogg">
+                                <p th:text="#{lesson.detail.videoNotSupported}">Your browser doesn't support HTML5
+                                    video.</p>
+                            </video>
+
+                            <!-- Error message if video fails to load -->
+                            <div id="videoError" class="video-error" style="display: none;">
+                                <p th:text="#{lesson.detail.videoLoadError}">Unable to load video. Please check your
+                                    connection or try again later.</p>
+                                <a th:href="${lesson.videoUrl}" target="_blank" class="btn btn-secondary btn-sm"
+                                    th:text="#{lesson.detail.openInNewTab}">Open in New Tab</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${lesson.videoUrl == null || lesson.videoUrl.isEmpty()}" class="lesson-section-empty"
+                        th:text="#{lesson.detail.noVideo}">
+                        No video available.
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== GRAMMAR ===================== -->
+            <section id="grammar" class="lesson-section">
+                <h2 class="lesson-section-title" th:text="#{lesson.detail.grammar}">Grammar</h2>
+
+                <div th:if="${#lists.isEmpty(grammars)}" class="lesson-section-empty"
+                    th:text="#{lesson.detail.noGrammar}">
+                    No grammar points yet.
+                </div>
+
+                <div th:each="g : ${grammars}" class="grammar-item">
+                    <h3 class="sub-title" th:text="${g.title}"></h3>
+
+                    <p><strong th:text="#{lesson.detail.structure} + ':'">Structure:</strong>
+                        <span th:text="${g.structure}"></span>
+                    </p>
+
+                    <p><strong th:text="#{lesson.detail.meaning} + ':'">Meaning:</strong>
+                        <span th:text="${g.meaning}"></span>
+                    </p>
+
+                    <p><strong th:text="#{lesson.detail.usage} + ':'">Usage:</strong></p>
+                    <p th:text="${g.usage}"></p>
+
+                    <p><strong th:text="#{lesson.detail.example} + ':'">Example:</strong></p>
+                    <div class="example-box" th:text="${g.example}"></div>
+
+                    <hr class="divider" />
+                </div>
+            </section>
+
+            <!-- ===================== KANJI ===================== -->
+            <section id="kanji" class="lesson-section">
+                <h2 class="lesson-section-title" th:text="#{lesson.detail.kanji}">Kanji</h2>
+
+                <div th:if="${#lists.isEmpty(kanjis)}" class="lesson-section-empty" th:text="#{lesson.detail.noKanji}">
+                    No kanji added.
+                </div>
+
+                <div th:each="k : ${kanjis}" class="kanji-item">
+                    <h3 class="kanji-character" th:text="${k.character}"></h3>
+                    <div>
+                        <p><strong th:text="#{lesson.detail.onyomi} + ':'">Onyomi:</strong> <span
+                                th:text="${k.onyomi}"></span></p>
+                        <p><strong th:text="#{lesson.detail.kunyomi} + ':'">Kunyomi:</strong> <span
+                                th:text="${k.kunyomi}"></span></p>
+                        <p><strong th:text="#{lesson.detail.meaning} + ':'">Meaning:</strong> <span
+                                th:text="${k.meaning}"></span></p>
+                    </div>
+                    <hr class="divider" />
+                </div>
+            </section>
+
+            <!-- ===================== VOCABULARY ===================== -->
+            <section id="vocabulary" class="lesson-section">
+                <h2 class="lesson-section-title" th:text="#{lesson.detail.vocabulary}">Vocabulary</h2>
+
+                <div th:if="${#lists.isEmpty(vocabularies)}" class="lesson-section-empty"
+                    th:text="#{lesson.detail.noVocab}">
+                    No vocabulary yet.
+                </div>
+
+                <div th:each="v : ${vocabularies}" class="vocab-item">
+                    <div class="vocab-word-container">
+                        <h3 class="vocab-word">
+                            <span th:text="${v.word}"></span>
+                        </h3>
+                        <button class="btn-speak" th:data-word="${v.word}" onclick="speakJapanese(this.dataset.word)"
+                            th:title="#{vocab.speak.tooltip}" th:aria-label="#{vocab.speak.ariaLabel}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="vocab-info">
+                        <p><strong th:text="#{lesson.detail.meaning} + ':'">Meaning:</strong> <span
+                                th:text="${v.meaning}"></span></p>
+
+                        <div th:if="${v.example != null && !v.example.isEmpty()}" class="vocab-example">
+                            <strong th:text="#{lesson.detail.example} + ':'">Example:</strong>
+                            <div class="example-text" th:text="${v.example}"></div>
+                        </div>
+
+                        <div th:if="${v.imagePath != null && !v.imagePath.isEmpty()}" class="vocab-image-container">
+                            <img th:src="${v.imagePath}" alt="vocabulary image" class="vocab-image" />
+                        </div>
+                    </div>
+
+                    <hr class="divider" />
+                </div>
+            </section>
+
+            <!-- ===================== QUIZ LIST ===================== -->
+            <section id="quiz" class="lesson-section">
+                <div class="lesson-section-header">
+                    <h2 class="lesson-section-title" th:text="#{lesson.detail.quiz}">Quiz</h2>
+                </div>
+
+                <div class="quiz-list">
+                    <div th:if="${quizzes == null || #lists.isEmpty(quizzes)}" class="lesson-section-empty"
+                        th:text="#{lesson.detail.noQuiz}">
+                        No quizzes yet.
+                    </div>
+
+                    <div th:if="${quizzes != null && !#lists.isEmpty(quizzes)}" th:each="q : ${quizzes}"
+                        class="quiz-card">
+                        <h3 class="quiz-title" th:text="${q.title}"></h3>
+
+                        <div class="quiz-actions">
+                            <!-- Video watched badge -->
+                            <div class="quiz-status-badge" th:if="${videoWatched && hasVideo && !isOwner}">
+                                <span class="badge-icon">✓</span>
+                                <span class="badge-text">Đã xem video</span>
+                            </div>
+                            
+                            <!-- Disabled quiz button với tooltip (lock do chưa xem video) -->
+                            <div class="quiz-button-wrapper" th:if="${hasVideo && !videoWatched && !isOwner}">
+                                <a id="quizBtn-${q.quizID}"
+                                   class="btn quiz-btn-disabled" 
+                                   th:data-quiz-id="${q.quizID}"
+                                   th:text="#{lesson.detail.viewQuiz}">View Quiz</a>
+                                <div class="quiz-tooltip">
+                                    <div class="tooltip-icon">🔒</div>
+                                    <div class="tooltip-text">Bạn cần xem hết video bài học trước khi làm quiz</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Disabled quiz button với tooltip (lock do làm sai quá 2 lần) -->
+                            <div class="quiz-button-wrapper" 
+                                 th:if="${!isOwner && quizLockStatus != null && quizLockStatus.get(q.quizID) == true && (videoWatched || !hasVideo)}">
+                                <a id="quizBtn-${q.quizID}"
+                                   class="btn quiz-btn-disabled" 
+                                   th:data-quiz-id="${q.quizID}"
+                                   th:text="#{lesson.detail.viewQuiz}">View Quiz</a>
+                                <div class="quiz-tooltip">
+                                    <div class="tooltip-icon">🔒</div>
+                                    <div class="tooltip-text">Bạn đã làm sai quiz quá 2 lần. Vui lòng xem lại video bài học để mở khóa quiz.</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Enabled quiz button -->
+                            <a th:if="${(!hasVideo || videoWatched || isOwner) && (isOwner || quizLockStatus == null || quizLockStatus.get(q.quizID) != true)}"
+                               th:href="@{'/quiz/' + ${q.quizID}}" 
+                               class="btn quiz-btn-enabled" 
+                               th:text="#{lesson.detail.viewQuiz}">View Quiz</a>
+
+                            <a th:href="@{'/quiz/edit/' + ${q.quizID}}" th:if="${isOwner}" class="btn btn-secondary"
+                                th:text="#{lesson.detail.edit}">
+                                Edit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================== NEXT LESSON BUTTON ===================== -->
+            <section class="lesson-navigation" sec:authorize="isAuthenticated()" th:if="${nextLesson != null}">
+                <!-- Hiển thị nút Continue nếu nextLesson có quiz -->
+                <div class="next-lesson-card" th:if="${nextLessonHasQuiz == true}">
+                    <div class="next-lesson-info">
+                        <span class="next-lesson-label" th:text="#{lesson.next.label}">Next Lesson:</span>
+                        <h3 class="next-lesson-title" th:text="${nextLesson.title}">Next Lesson Title</h3>
+                        <p class="next-lesson-description" th:text="${nextLesson.description}">Description</p>
+                    </div>
+                    <button type="button" 
+                            class="btn btn-next" 
+                            id="nextLessonBtn"
+                            th:data-next-lesson-id="${nextLesson.lessonID}"
+                            th:data-can-access="${canAccessNextLesson != null ? canAccessNextLesson : false}"
+                            th:data-has-quiz="${nextLessonHasQuiz != null ? nextLessonHasQuiz : false}"
+                            th:text="#{lesson.next.continue}">
+                        Continue →
+                    </button>
+                    <div id="nextLessonError" class="next-lesson-error" style="display: none;"></div>
+                </div>
+                
+                <!-- Hiển thị thông báo nếu nextLesson không có quiz -->
+                <div class="next-lesson-card next-lesson-unavailable" th:if="${nextLessonHasQuiz == false}">
+                    <div class="next-lesson-info">
+                        <span class="next-lesson-label" th:text="#{lesson.next.label}">Next Lesson:</span>
+                        <h3 class="next-lesson-title" th:text="${nextLesson.title}">Next Lesson Title</h3>
+                        <p class="next-lesson-description unavailable-message">Bài học chưa được cập nhật</p>
+                    </div>
+                    <div class="btn btn-next btn-disabled" style="cursor: not-allowed; opacity: 0.6;">
+                        Chưa có sẵn
+                    </div>
+                </div>
+            </section>
+
+    </main>
+
+    <!-- Hidden data for JavaScript -->
+    <input type="hidden" id="lessonId" th:value="${lesson.lessonID}" />
+    <input type="hidden" id="courseId" th:value="${lesson.course.courseID}" />
+    <input type="hidden" id="isLessonCompleted" th:value="${isLessonCompleted}" />
+    <input type="hidden" id="hasVideo" th:value="${hasVideo}" />
+    <input type="hidden" id="videoWatched" th:value="${videoWatched}" />
+    <input type="hidden" id="canAccessNextLesson" th:value="${canAccessNextLesson != null ? canAccessNextLesson : false}" />
+    <input type="hidden" id="nextLessonId" th:value="${nextLesson != null ? nextLesson.lessonID : ''}" />
+    <input type="hidden" id="csrfToken" th:value="${_csrf.token}" />
+    <input type="hidden" id="csrfHeader" th:value="${_csrf.headerName}" />
+
+    <div th:replace="~{Home/footer :: footer}"></div>
+
+    <!-- ResponsiveVoice JS -->
+    <script src="https://code.responsivevoice.org/responsivevoice.js?key=YC77U5uD"></script>
+
+    <script th:src="@{/js/nav.js}"></script>
+    <script th:src="@{/js/lesson-progress.js}"></script>
+    <script th:src="@{/js/remove-romanji.js}"></script>
+    <script th:src="@{/js/vocabulary-speech.js}"></script>
+
+</body>
+
+</html>
+
+
+<script>
+    // Video error handling and watch tracking
+    document.addEventListener('DOMContentLoaded', function () {
+        const video = document.querySelector('.lesson-video');
+        const videoError = document.getElementById('videoError');
+        const lessonId = document.getElementById('lessonId')?.value;
+        const csrfToken = document.getElementById('csrfToken')?.value;
+        const csrfHeader = document.getElementById('csrfHeader')?.value;
+        const hasVideo = document.getElementById('hasVideo')?.value === 'true';
+        const videoWatched = document.getElementById('videoWatched')?.value === 'true';
+
+        console.log('Video tracking init:', {
+            video: !!video,
+            hasVideo: hasVideo,
+            videoWatched: videoWatched,
+            lessonId: lessonId,
+            videoElement: video ? {
+                currentTime: video.currentTime,
+                duration: video.duration,
+                ended: video.ended,
+                readyState: video.readyState
+            } : null
+        });
+
+        // Function to mark video as watched
+        function markVideoAsWatched() {
+            if (!lessonId) {
+                console.error('Cannot mark video as watched: no lessonId');
+                return;
+            }
+            
+            console.log('Marking video as watched for lesson:', lessonId);
+            
+            // Call API to mark video as watched (sẽ tự động reset attempts nếu quiz bị lock)
+            const headers = {};
+            if (csrfHeader && csrfToken) {
+                headers[csrfHeader] = csrfToken;
+            }
+            headers['Content-Type'] = 'application/json';
+            
+            console.log('Calling API:', `/api/progress/video-watched/${lessonId}`);
+            fetch(`/api/progress/video-watched/${lessonId}`, {
+                method: 'POST',
+                headers: headers,
+                credentials: 'include'
+            })
+            .then(response => {
+                console.log('API response status:', response.status);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('API response data:', data);
+                if (data.success) {
+                    console.log('Video marked as watched successfully');
+                    
+                    // Update progress indicator
+                    if (!videoWatched) {
+                        updateProgressIndicator(50);
+                    }
+                    
+                    // Reload trang để update lock status của quiz
+                    // (Vì backend đã reset attempts, cần reload để check lại lock status)
+                    console.log('Reloading page to update quiz lock status...');
+                    window.location.reload();
+                } else {
+                    console.error('Failed to mark video as watched:', data);
+                    alert('Không thể đánh dấu video đã xem. Vui lòng thử lại.');
+                }
+            })
+            .catch(error => {
+                console.error('Error marking video as watched:', error);
+                alert('Có lỗi xảy ra khi đánh dấu video đã xem. Vui lòng refresh trang.');
+            });
+        }
+
+        // Luôn track video (kể cả khi đã xem rồi) để có thể reset attempts khi quiz bị lock
+        if (video && hasVideo) {
+            console.log('Setting up video tracking for lesson:', lessonId, 'videoWatched:', videoWatched);
+            
+            let videoWatchMarked = false;
+            let videoWatchApiCalled = false; // Flag để tránh gọi API nhiều lần
+            
+            // Handle video load error
+            video.addEventListener('error', function (e) {
+                console.error('Video load error:', e);
+                if (videoError) {
+                    videoError.style.display = 'block';
+                }
+                video.style.display = 'none';
+            });
+
+            // Handle video load success
+            video.addEventListener('loadedmetadata', function () {
+                console.log('Video loaded successfully, duration:', video.duration);
+                if (videoError) {
+                    videoError.style.display = 'none';
+                }
+                
+                // Kiểm tra xem video đã ended chưa (có thể đã load xong trước khi script chạy)
+                if (video.ended && !videoWatchApiCalled) {
+                    console.log('Video already ended when metadata loaded');
+                    videoWatchMarked = true;
+                    videoWatchApiCalled = true;
+                    markVideoAsWatched();
+                }
+            });
+            
+            // Track timeupdate để bắt khi video gần kết thúc
+            video.addEventListener('timeupdate', function() {
+                if (video.duration > 0 && video.currentTime >= video.duration - 0.5 && !videoWatchApiCalled && lessonId) {
+                    console.log('Video near end detected via timeupdate:', {
+                        currentTime: video.currentTime,
+                        duration: video.duration,
+                        videoWatched: videoWatched
+                    });
+                    videoWatchMarked = true;
+                    videoWatchApiCalled = true;
+                    markVideoAsWatched();
+                }
+            });
+            
+            // Track when video is watched completely
+            video.addEventListener('ended', function () {
+                console.log('Video ended event fired', {
+                    videoWatched: videoWatched,
+                    videoWatchApiCalled: videoWatchApiCalled
+                });
+                if (!videoWatchApiCalled && lessonId) {
+                    videoWatchMarked = true;
+                    videoWatchApiCalled = true;
+                    markVideoAsWatched();
+                } else {
+                    console.log('Video ended but API already called or no lessonId', {
+                        videoWatchApiCalled: videoWatchApiCalled,
+                        lessonId: lessonId
+                    });
+                }
+            });
+
+            // Try to load video
+            video.load();
+            
+            // Kiểm tra lại sau 1 giây để đảm bảo event listener được attach
+            setTimeout(() => {
+                if (video.ended && !videoWatchApiCalled && lessonId) {
+                    console.log('Video already ended - marking as watched (fallback check)');
+                    videoWatchMarked = true;
+                    videoWatchApiCalled = true;
+                    markVideoAsWatched();
+                }
+            }, 1000);
+        } else if (video) {
+            // Video exists but already watched or no video requirement
+            video.addEventListener('error', function (e) {
+                console.error('Video load error:', e);
+                if (videoError) {
+                    videoError.style.display = 'block';
+                }
+                video.style.display = 'none';
+            });
+
+            video.addEventListener('loadedmetadata', function () {
+                console.log('Video loaded successfully');
+                if (videoError) {
+                    videoError.style.display = 'none';
+                }
+            });
+
+            video.load();
+        }
+        
+        // Function to update progress indicator
+        function updateProgressIndicator(progress) {
+            const progressBar = document.querySelector('.progress-bar-fill');
+            const progressPercentage = document.querySelector('.progress-percentage');
+            const videoStep = document.querySelector('.progress-step:first-child');
+            
+            if (progressBar && progressPercentage) {
+                progressBar.setAttribute('data-progress', progress);
+                progressBar.style.width = progress + '%';
+                progressPercentage.textContent = progress + '%';
+            }
+            
+            if (videoStep && progress >= 50) {
+                videoStep.classList.remove('step-pending');
+                videoStep.classList.add('step-completed');
+                const icon = videoStep.querySelector('.step-icon');
+                if (icon) {
+                    icon.innerHTML = '<span class="step-icon-check">✓</span>';
+                }
+                
+                // Update quiz step to in-progress
+                const quizStep = document.querySelector('.progress-step:nth-child(3)');
+                if (quizStep) {
+                    quizStep.classList.remove('step-pending');
+                    quizStep.classList.add('step-in-progress');
+                    const quizIcon = quizStep.querySelector('.step-icon');
+                    if (quizIcon) {
+                        quizIcon.innerHTML = '<span class="step-icon-progress">⏳</span>';
+                    }
+                }
+            }
+        }
+        
+        // Handle Next Lesson Button Click
+        const nextLessonBtn = document.getElementById('nextLessonBtn');
+        const nextLessonError = document.getElementById('nextLessonError');
+        
+        if (nextLessonBtn) {
+            nextLessonBtn.addEventListener('click', async function() {
+                const canAccess = nextLessonBtn.getAttribute('data-can-access') === 'true';
+                const nextLessonId = nextLessonBtn.getAttribute('data-next-lesson-id');
+                const nextLessonHasQuiz = nextLessonBtn.getAttribute('data-has-quiz') === 'true';
+                const courseId = document.getElementById('courseId')?.value;
+                
+                if (!canAccess) {
+                    // Show error message inline
+                    if (nextLessonError) {
+                        nextLessonError.innerHTML = `
+                            <div class="error-message-box">
+                                <span class="error-icon">⚠️</span>
+                                <span class="error-text">Bạn cần hoàn thành và đạt ít nhất 70% trong quiz của bài học này để tiếp tục.</span>
+                            </div>
+                        `;
+                        nextLessonError.style.display = 'block';
+                        
+                        // Scroll to error message
+                        nextLessonError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        
+                        // Hide error after 5 seconds
+                        setTimeout(() => {
+                            nextLessonError.style.display = 'none';
+                        }, 5000);
+                    }
+                } else if (!nextLessonHasQuiz) {
+                    // Next lesson doesn't have quiz - show message
+                    if (nextLessonError) {
+                        nextLessonError.innerHTML = `
+                            <div class="error-message-box">
+                                <span class="error-icon">⚠️</span>
+                                <span class="error-text">Hiện tại bạn đã học hết các bài học có sẵn. Bài học tiếp theo chưa có quiz nên chưa thể học được.</span>
+                            </div>
+                        `;
+                        nextLessonError.style.display = 'block';
+                        
+                        // Scroll to error message
+                        nextLessonError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        
+                        // Hide error after 5 seconds
+                        setTimeout(() => {
+                            nextLessonError.style.display = 'none';
+                        }, 5000);
+                    }
+                } else if (nextLessonId) {
+                    // Navigate to next lesson detail
+                    window.location.href = `/lessons/${nextLessonId}/detail`;
+                }
+            });
+        }
+    });
+</script>
+
+<style>
+    .video-embed-wrapper {
+        position: relative;
+        padding-bottom: 56.25%;
+        /* 16:9 aspect ratio */
+        height: 0;
+        overflow: hidden;
+        border-radius: 1rem;
+    }
+
+    .video-iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 1rem;
+    }
+
+    .lesson-video {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 1rem;
+        background: #000;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .video-error {
+        padding: 2rem;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 1rem;
+        text-align: center;
+        margin-top: 1rem;
+    }
+
+    .video-error p {
+        color: #fca5a5;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+</style>
+
+
+<style>
+    /* Lesson Completed Badge - Compact inline style */
+    .lesson-completed-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 2rem;
+        color: #10b981;
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .completed-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        background: rgba(16, 185, 129, 0.2);
+        border-radius: 50%;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+        .lesson-completed-badge {
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+        }
+
+        .completed-icon {
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+        }
+    }
+</style>
+
+
+<style>
+    /* Override video styles for full width */
+    .lesson-section#video {
+        padding: 0 !important;
+    }
+
+    .lesson-section#video .lesson-section-title {
+        padding: 1.25rem 1.25rem 0.75rem 1.25rem;
+    }
+
+    .lesson-video-container {
+        padding: 0;
+        margin: 0;
+    }
+
+    .video-embed-wrapper {
+        position: relative;
+        padding-bottom: 56.25%;
+        /* 16:9 aspect ratio */
+        height: 0;
+        overflow: hidden;
+        margin: 0;
+    }
+
+    .video-iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .lesson-video {
+        width: 100%;
+        max-width: 100%;
+        display: block;
+        background: #000;
+    }
+
+    .lesson-section-empty {
+        padding: 2rem 1.25rem;
+        text-align: center;
+        color: #94a3b8;
+    }
+
+    .video-error {
+        padding: 2rem 1.25rem;
+        background: rgba(239, 68, 68, 0.1);
+        border-top: 1px solid rgba(239, 68, 68, 0.3);
+        text-align: center;
+    }
+
+    .video-error p {
+        color: #fca5a5;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+</style>

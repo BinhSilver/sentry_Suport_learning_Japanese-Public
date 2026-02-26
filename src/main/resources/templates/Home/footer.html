@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<footer th:fragment="footer">
+    <div>
+        <div th:text="#{footer.copyright}">© 2025 Sentry Japanese Learning Platform</div>
+        <div style="font-size: 0.75rem; color: #64748b;" th:text="#{footer.description}">Empowering Japanese learners and educators worldwide. Crafted with ❤️ & 日本語</div>
+        <div class="footer-links">
+            <a href="#about" th:text="#{footer.about}">About</a>
+            <a href="#terms" th:text="#{footer.terms}">Terms</a>
+            <a href="#privacy" th:text="#{footer.privacy}">Privacy</a>
+            <a href="#contact" th:text="#{footer.contact}">Contact</a>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

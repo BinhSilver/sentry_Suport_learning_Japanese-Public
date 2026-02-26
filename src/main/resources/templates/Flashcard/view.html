@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="${flashcard.title} + ' - Sentry'">Flashcard - Sentry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <link th:href="@{/css/flashcard.css}" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <main>
+    <div class="flashcard-detail">
+      <div class="flashcard-detail-header">
+        <div>
+          <h1 class="text-2xl font-bold" th:text="${flashcard.title}"></h1>
+          <p class="text-slate-400 mt-2" th:text="${flashcard.description}"></p>
+          <div class="flashcard-detail-meta">
+            <span th:text="${flashcard.itemCount} + ' ' + #{flashcard.cards}"></span>
+            <span th:if="${flashcard.isPublic}" class="badge-public" th:text="#{flashcard.public}">Công khai</span>
+            <span th:if="${flashcard.userName}" th:text="#{flashcard.createdBy} + ' ' + ${flashcard.userName}"></span>
+          </div>
+        </div>
+        <div class="flashcard-detail-actions" sec:authorize="isAuthenticated()">
+          <a th:href="@{'/flashcards/' + ${flashcard.flashcardID} + '/study'}" class="btn btn-primary" th:text="#{flashcard.view.startStudy}">Bắt đầu học</a>
+          <a th:href="@{'/flashcards/' + ${flashcard.flashcardID} + '/edit'}" 
+             class="btn btn-secondary" 
+             th:if="${isOwner}"
+             th:text="#{flashcard.edit}">Chỉnh sửa</a>
+          <button type="button" 
+                  class="btn btn-danger" 
+                  th:if="${isOwner}"
+                  th:attr="data-id=${flashcard.flashcardID}"
+                  onclick="deleteFlashcard(this)"
+                  th:text="#{flashcard.delete}">
+            Xóa
+          </button>
+        </div>
+      </div>
+
+      <div class="flashcard-items-preview">
+        <h2 class="text-xl font-semibold mb-4" th:text="#{flashcard.view.cardsInSet}">Các thẻ trong bộ này</h2>
+        <div class="items-preview-grid" th:if="${flashcard.items != null and !#lists.isEmpty(flashcard.items)}">
+          <div th:each="item, iterStat : ${flashcard.items}" class="item-preview-card">
+            <div class="item-preview-front">
+              <div class="item-preview-label" th:text="#{flashcard.view.front}">Mặt trước</div>
+              <div class="item-preview-content" th:text="${item.frontContent}"></div>
+              <img th:if="${item.frontImage}" th:src="${item.frontImage}" class="item-preview-image" />
+            </div>
+            <div class="item-preview-back">
+              <div class="item-preview-label" th:text="#{flashcard.view.back}">Mặt sau</div>
+              <div class="item-preview-content" th:text="${item.backContent}"></div>
+              <img th:if="${item.backImage}" th:src="${item.backImage}" class="item-preview-image" />
+            </div>
+          </div>
+        </div>
+        <div th:if="${flashcard.items == null or #lists.isEmpty(flashcard.items)}" class="text-sm text-slate-400" th:text="#{flashcard.view.noCards}">
+          Chưa có thẻ nào trong bộ flashcard này.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <script th:src="@{/js/nav.js}"></script>
+  <script th:src="@{/js/flashcard-list.js}"></script>
+</body>
+</html>
+

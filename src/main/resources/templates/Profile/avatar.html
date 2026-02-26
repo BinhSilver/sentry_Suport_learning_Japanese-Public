@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Change avatar - Sentry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #000000 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+    <!-- Header -->
+    <header class="bg-slate-900/50 backdrop-blur border-b border-slate-700/50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-white text-sm"></i>
+                    </div>
+                    <span class="text-xl font-bold">Sentry</span>
+                </div>
+                
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-8">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center">
+                    <i class="fas fa-camera text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Change avatar</h1>
+                    <p class="text-slate-400">Customize your profile picture</p>
+                </div>
+            </div>
+
+            <!-- Thông báo -->
+            <div th:if="${successMessage}" class="bg-green-600/20 border border-green-600/50 rounded-lg p-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-check-circle text-green-400"></i>
+                    <span class="text-green-300" th:text="${successMessage}"></span>
+                </div>
+            </div>
+
+            <div th:if="${errorMessage}" class="bg-red-600/20 border border-red-600/50 rounded-lg p-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-exclamation-circle text-red-400"></i>
+                    <span class="text-red-300" th:text="${errorMessage}"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Current Avatar -->
+                <div class="text-center">
+                    <h3 class="text-lg font-semibold text-white mb-4">Current Avatar</h3>
+                    <div class="w-32 h-32 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-user text-5xl text-white" th:if="${user.avatar == null}"></i>
+                        <img th:if="${user.avatar != null}" th:src="${user.avatar}" alt="Avatar" class="w-full h-full rounded-full object-cover">
+                    </div>
+                    <p class="text-slate-400 text-sm" th:text="${user.fullName}"></p>
+                </div>
+
+                <!-- Upload New Avatar -->
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-4">Upload new avatar</h3>
+                    <form id="avatarForm" th:action="@{/profile/avatar/update}" method="post" enctype="multipart/form-data" class="space-y-4">
+                        <!-- CSRF Token bắt buộc cho Spring Security -->
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <div class="border-2 border-dashed border-slate-600 rounded-lg p-8 text-center hover:border-yellow-500 transition-colors">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-slate-400 mb-4"></i>
+                            <p class="text-slate-300 mb-2">Drag and drop images here or</p>
+                            <input type="file" id="avatarFile" name="avatarFile" class="hidden" accept="image/*">
+                            <button type="button" onclick="document.getElementById('avatarFile').click()" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 rounded-lg transition-colors">
+                                Select a file
+                            </button>
+                            <p class="text-xs text-slate-400 mt-2">Support: JPG, PNG, GIF (maximum 5MB)</p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-4">
+                            <a href="/profile" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Go back
+                            </a>
+                            <button type="submit" class="px-6 py-3 bg-yellow-600 hover:bg-yellow-500 rounded-lg transition-colors">
+                                <i class="fas fa-save me-2"></i>
+                                Save avatar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Get elements
+        const dropZone = document.querySelector('.border-dashed');
+        const fileInput = document.getElementById('avatarFile');
+        const avatarPreview = document.querySelector('.w-32.h-32');
+
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        // Highlight drop zone when item is dragged over it
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, unhighlight, false);
+        });
+
+        // Handle dropped files
+        dropZone.addEventListener('drop', handleDrop, false);
+
+        // Handle file selection via input
+        fileInput.addEventListener('change', function(e) {
+            handleFiles(e.target.files);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        function highlight(e) {
+            dropZone.classList.add('border-yellow-500', 'bg-yellow-500/10');
+            dropZone.classList.remove('border-slate-600');
+        }
+
+        function unhighlight(e) {
+            dropZone.classList.remove('border-yellow-500', 'bg-yellow-500/10');
+            dropZone.classList.add('border-slate-600');
+        }
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+                
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file (JPG, PNG, GIF)');
+                    return;
+                }
+                
+                // Validate file size (5MB = 5 * 1024 * 1024 bytes)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    return;
+                }
+                
+                // Set file to input
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                fileInput.files = dataTransfer.files;
+                
+                // Preview image
+                previewImage(file);
+            }
+        }
+
+        function previewImage(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Update current avatar preview
+                avatarPreview.innerHTML = `<img src="${e.target.result}" alt="Preview" class="w-full h-full rounded-full object-cover">`;
+                
+                // Show success message
+                const successMsg = document.createElement('div');
+                successMsg.className = 'text-green-400 text-sm mt-2';
+                successMsg.textContent = 'Image ready to upload! Click "Save avatar" to confirm.';
+                
+                // Remove existing success message
+                const existingMsg = dropZone.parentNode.querySelector('.text-green-400');
+                if (existingMsg) existingMsg.remove();
+                
+                // Add new success message
+                dropZone.parentNode.appendChild(successMsg);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Validate form before submit
+        const form = document.getElementById('avatarForm');
+        form.addEventListener('submit', function(e) {
+            const fileInput = document.getElementById('avatarFile');
+            console.log('Form submit triggered');
+            console.log('File input:', fileInput);
+            console.log('Files:', fileInput.files);
+            console.log('File count:', fileInput.files.length);
+            
+            if (!fileInput.files || fileInput.files.length === 0) {
+                e.preventDefault();
+                alert('Vui lòng chọn file ảnh trước khi upload!');
+                return false;
+            }
+            
+            const file = fileInput.files[0];
+            console.log('File name:', file.name);
+            console.log('File size:', file.size);
+            console.log('File type:', file.type);
+            
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                e.preventDefault();
+                alert('Vui lòng chọn file ảnh (JPG, PNG, GIF)!');
+                return false;
+            }
+            
+            // Validate file size (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                e.preventDefault();
+                alert('Kích thước file phải nhỏ hơn 5MB!');
+                return false;
+            }
+            
+            console.log('Form validation passed, submitting...');
+            return true;
+        });
+    </script>
+</body>
+</html>

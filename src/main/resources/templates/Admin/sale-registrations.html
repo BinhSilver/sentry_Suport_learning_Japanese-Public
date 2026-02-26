@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{sale.registrationsTitle} + ' - Sentry'">Xem số lượng đăng ký - Sentry</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/indexstyle.css}">
+    <link rel="stylesheet" th:href="@{/css/admindashboard.css}">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/adminnav.css}" rel="stylesheet" />
+    <link th:href="@{/css/admin/sale-management.css}" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <meta name="_csrf" th:content="${_csrf.token}" />
+</head>
+<body class="bg-gray-900">
+    <!-- Include admin navigation -->
+    <div th:replace="Admin/navofadmin.html :: nav"></div>
+
+    <!-- Hidden CSRF token for AJAX requests -->
+    <input type="hidden" name="_csrf" th:value="${_csrf.token}" id="csrf-token" />
+
+    <div class="container-fluid mx-auto px-6 py-6 max-w-screen-2xl">
+
+        <!-- Page Title -->
+        <h1 class="text-3xl font-bold text-white mb-6" th:text="#{sale.registrationsTitle}">Xem số lượng đăng ký</h1>
+
+        <!-- User Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card stat-card-users">
+                <div class="stat-header">
+                    <div class="stat-icon stat-icon-users">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title" th:text="#{sale.totalUsers}">Tổng số người dùng</div>
+                        <div class="stat-value" id="totalUsers">Loading...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card stat-card-premium">
+                <div class="stat-header">
+                    <div class="stat-icon stat-icon-premium">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-title" th:text="#{sale.premiumThisMonth}">Premium tháng này</div>
+                        <div class="stat-value" id="premiumThisMonth">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Counts Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h2 class="chart-title" th:text="#{sale.paymentCountsChart}">Biểu đồ Số lượng Giao dịch</h2>
+                <select id="paymentCountsTimePeriod" class="chart-select">
+                    <option value="month" selected th:text="#{sale.byMonth}">Theo tháng</option>
+                    <option value="year" th:text="#{sale.byYear}">Theo năm</option>
+                </select>
+            </div>
+            <canvas id="paymentCountsChart" style="max-height: 400px;"></canvas>
+        </div>
+
+        <!-- Payments List Section -->
+        <div class="bg-black/30 backdrop-blur-sm border border-white/10 p-6 rounded-xl shadow-xl mb-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-white" th:text="#{sale.paymentsManagement}">Quản lý Giao dịch</h2>
+            </div>
+
+            <!-- Search Section -->
+            <div class="mb-4 flex gap-3 items-end">
+                <div class="flex-1">
+                    <label for="searchOrderCode" class="block text-sm font-medium text-white mb-2" th:text="#{sale.searchOrderCode}">Tìm kiếm theo mã giao dịch</label>
+                    <input type="text" 
+                           id="searchOrderCode" 
+                           class="w-full px-4 py-2 bg-gray-800 border border-white/20 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           th:placeholder="#{sale.placeholderOrderCode}">
+                </div>
+                <button type="button" 
+                        id="searchBtn" 
+                        class="btn-action btn-edit px-6 py-2">
+                    <span th:text="#{sale.search}">Tìm kiếm</span>
+                </button>
+                <button type="button" 
+                        id="resetSearchBtn" 
+                        class="btn-action btn-delete px-6 py-2">
+                    <span th:text="#{sale.reset}">Đặt lại</span>
+                </button>
+            </div>
+
+
+            <!-- Payments Table -->
+            <div class="overflow-x-auto">
+                <table class="plan-table">
+                    <thead>
+                        <tr>
+                            <th th:text="#{sale.paymentId}">ID</th>
+                            <th th:text="#{sale.orderCode}">Mã đơn hàng</th>
+                            <th th:text="#{sale.userName}">Người dùng</th>
+                            <th th:text="#{sale.userEmail}">Email</th>
+                            <th th:text="#{sale.planName}">Gói Premium</th>
+                            <th th:text="#{sale.price}">Giá (VNĐ)</th>
+                            <th th:text="#{sale.status}">Trạng thái</th>
+                            <th th:text="#{sale.paymentDate}">Ngày thanh toán</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                        <tr>
+                            <td colspan="8" class="text-center text-slate-400 py-8">
+                                <span th:text="#{sale.loadingPayments}">Đang tải...</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination for Payments -->
+            <div id="paymentsPagination" class="mt-4 flex justify-center gap-2" style="display: none;">
+                <button id="paymentsPrevBtn" class="btn-action btn-edit" disabled>
+                    <span th:text="#{pagination.previous}">Trước</span>
+                </button>
+                <span id="paymentsPageInfo" class="text-white px-4 py-2">
+                    <span th:text="#{pagination.page}">Trang</span> <span id="paymentsCurrentPage">1</span> / <span id="paymentsTotalPages">1</span>
+                </span>
+                <button id="paymentsNextBtn" class="btn-action btn-edit">
+                    <span th:text="#{pagination.next}">Sau</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- I18n data for JavaScript -->
+    <script th:inline="javascript">
+        window.i18n = {
+            sale: {
+                noPermission: /*[[#{sale.noPermission}]]*/ 'Bạn không có quyền truy cập. Vui lòng đăng nhập lại.',
+                noPayments: /*[[#{sale.noPayments}]]*/ 'Chưa có giao dịch nào.',
+                loadPaymentsError: /*[[#{sale.loadPaymentsError}]]*/ 'Lỗi khi tải danh sách giao dịch.',
+                statusSuccess: /*[[#{sale.statusSuccess}]]*/ 'Thành công',
+                statusPending: /*[[#{sale.statusPending}]]*/ 'Đang xử lý',
+                statusFailed: /*[[#{sale.statusFailed}]]*/ 'Thất bại/Huỷ',
+                statusCancelled: /*[[#{sale.statusCancelled}]]*/ 'Đã hủy',
+                paymentCountsChart: /*[[#{sale.paymentCountsChart}]]*/ 'Biểu đồ Số lượng Giao dịch',
+                byMonth: /*[[#{sale.byMonth}]]*/ 'Theo tháng',
+                byYear: /*[[#{sale.byYear}]]*/ 'Theo năm',
+                noData: /*[[#{sale.noData}]]*/ 'Không có dữ liệu',
+                error: /*[[#{sale.error}]]*/ 'Lỗi',
+                invalidOrderCode: /*[[#{sale.invalidOrderCode}]]*/ 'Vui lòng nhập mã giao dịch hợp lệ (số)'
+            }
+        };
+    </script>
+    <script th:src="@{/js/sale-registrations.js}"></script>
+</body>
+</html>

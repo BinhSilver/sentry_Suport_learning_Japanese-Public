@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{chatbox.title}">AI Chat Box</title>
+
+    <!-- Font đẹp từ mẫu -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Áp dụng font Poppins */
+        #aiChatboxContainer, #aiChatboxContainer * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Styling giống mẫu */
+        #aiChatboxContainer {
+            border-radius: 10px !important;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3) !important;
+        }
+
+        /* Màu nền radial gradient mới */
+        #aiChatContainer {
+            background: radial-gradient(ellipse at top right, rgb(230 57 57), #000000e8 50%) !important;
+        }
+
+
+        #aiChatSend {
+            height: 50px !important;
+            margin-top: 4px !important;
+        }
+    </style>
+
+</head>
+<body>
+<div th:fragment="chatbox">
+
+    <!-- Chat Container (ở ngay trên nút, 300px x 500px) -->
+    <div id="aiChatContainer" class="flex flex-col" style="position: fixed; bottom: 80px; right: 20px; width: 300px; height: 420px; background: radial-gradient(ellipse at top right, rgb(230 57 57), #000000e8 50%) !important; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3); z-index: 9999; display: none;">
+
+        <!-- Chat Messages Container -->
+        <div id="aiChatMessages" style="height: 410px; padding: 10px; overflow-y: auto; background: radial-gradient(ellipse at top right, rgb(230 57 57), #000000e8 50%) !important; color: white !important;">
+            <div class="aiMessage" style="margin-bottom: 10px; color: white;">
+                <b>AI:</b> <span th:text="#{chatbox.welcome}">Xin chào! Tôi là trợ lý Sentry. Hãy hỏi tôi về tiếng Nhật hoặc các khóa học nhé!</span>
+            </div>
+        </div>
+
+        <!-- Suggest Box -->
+        <div id="suggestBox" style="padding: 5px 10px; background: #000000 !important;">
+            <button onclick="sendSampleQuestion()" style="background: #000000 !important; color: white; padding: 4px 8px; border-radius: 12px; font-size: 12px; cursor: pointer; margin-right: 5px; border: none;">
+                <span th:text="#{chatbox.suggestion}">Gợi ý: Đồ ăn tiếng Nhật?</span>
+            </button>
+        </div>
+
+        <!-- Chat Input Area -->
+        <div style="padding: 10px; background: #000000 !important;">
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="aiChatInput" th:placeholder="#{chatbox.placeholder}" style="flex: 1; padding: 8px; background: #000000 !important; color: white; border-radius: 5px;">
+                <button id="aiChatSend" style="padding: 8px 12px; cursor: pointer; background: #000000 !important; color: white; border: none; border-radius: 5px;">
+                    <span th:text="#{chatbox.send}">Gửi</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Box Toggle Button -->
+    <button id="aiChatboxToggle" style="position: fixed; bottom: 20px; right: 20px; background: radial-gradient(ellipse at top right, rgb(230 57 57), #000000e8 50%) !important; color: white; padding: 12px 20px; border-radius: 25px; cursor: pointer; font-size: 16px; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2); border: none; animation: bounce 2s infinite; z-index: 10001;" title="AI Chat Assistant" onclick="window.toggleChatBox()">
+        💬 <span th:text="#{chatbox.support}">Hỗ trợ</span>
+    </button>
+
+    <script th:inline="javascript">
+      // Set i18n texts for chatbox JavaScript
+      window.chatboxI18n = {
+        welcome: /*[[#{chatbox.welcome}]]*/ 'Xin chào! Tôi là trợ lý Sentry.',
+        placeholder: /*[[#{chatbox.placeholder}]]*/ 'Nhập câu hỏi của bạn...',
+        typing: /*[[#{chatbox.typing}]]*/ 'Đang trả lời...',
+        error: /*[[#{chatbox.error}]]*/ 'Đã xảy ra lỗi.',
+        invalidQuestion: /*[[#{chatbox.invalidQuestion}]]*/ 'Câu hỏi không hợp lệ.',
+        networkError: /*[[#{chatbox.networkError}]]*/ 'Lỗi mạng.',
+        premiumRequired: /*[[#{chatbox.premiumRequired}]]*/ 'Bạn cần nâng cấp lên Premium.',
+        sampleQuestion: /*[[#{chatbox.sampleQuestion}]]*/ 'Đồ ăn trong tiếng Nhật là gì?'
+      };
+    </script>
+
+</div>
+
+</body>
+</html>

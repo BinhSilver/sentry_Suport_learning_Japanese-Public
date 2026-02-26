@@ -1,0 +1,564 @@
+/* ==========================
+   LESSON FORM - DARK THEME
+   Matching manage-lessons.css style
+===========================*/
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    color: #e2e8f0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 80, 120, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.max-w-3xl {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+/* ==========================
+   HEADER
+===========================*/
+.form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 2rem 2.5rem;
+    border-radius: 1.5rem;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.form-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #ff4f7d, #ff2f5e, #a855f7);
+}
+
+.form-header h2 {
+    color: #fff;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ==========================
+   ALERTS
+===========================*/
+.alert {
+    padding: 1.25rem 1.5rem;
+    border-radius: 1rem;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+    position: relative;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-success {
+    background: rgba(0, 200, 120, 0.15);
+    border-left: 4px solid #22c55e;
+    color: #4ade80;
+}
+
+.alert-error {
+    background: rgba(255, 85, 85, 0.15);
+    border-left: 4px solid #ef4444;
+    color: #f87171;
+}
+
+/* ==========================
+   FORM CARD
+===========================*/
+.form-card {
+    position: relative;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(20px);
+    padding: 2.5rem;
+    border-radius: 1.5rem;
+    box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    animation: fadeIn 0.4s ease;
+    overflow: hidden;
+}
+
+/* Gradient border effect */
+.form-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 1.5rem;
+    padding: 2px;
+    background: linear-gradient(135deg, #ff4f7d, #a855f7, #ff4f7d);
+    -webkit-mask: 
+        linear-gradient(#fff 0 0) content-box, 
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.3;
+    animation: borderGlow 3s ease-in-out infinite;
+}
+
+/* Animated gradient border */
+@keyframes borderGlow {
+    0%, 100% {
+        opacity: 0.3;
+        filter: hue-rotate(0deg);
+    }
+    50% {
+        opacity: 0.6;
+        filter: hue-rotate(20deg);
+    }
+}
+
+/* Top accent line */
+.form-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ff4f7d, #ff2f5e, #a855f7, #ff4f7d);
+    background-size: 200% 100%;
+    animation: gradientShift 3s ease infinite;
+    border-radius: 1.5rem 1.5rem 0 0;
+}
+
+@keyframes gradientShift {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Inner content positioning */
+.form-card form {
+    position: relative;
+    z-index: 1;
+}
+
+/* ==========================
+   FORM GROUPS
+===========================*/
+.form-group {
+    margin-bottom: 1.75rem;
+    position: relative;
+    padding: 1.25rem;
+    background: rgba(30, 41, 59, 0.3);
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+}
+
+.form-group:hover {
+    background: rgba(30, 41, 59, 0.4);
+    border-color: rgba(255, 80, 120, 0.2);
+    transform: translateX(2px);
+}
+
+.form-group:focus-within {
+    background: rgba(30, 41, 59, 0.5);
+    border-color: rgba(255, 80, 120, 0.4);
+    box-shadow: 0 0 20px rgba(255, 80, 120, 0.1);
+}
+
+.form-label {
+    display: block;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.01em;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-label::before {
+    content: '';
+    width: 3px;
+    height: 1rem;
+    background: linear-gradient(180deg, #ff4f7d, #a855f7);
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.form-group:focus-within .form-label::before {
+    opacity: 1;
+}
+
+.form-group:focus-within .form-label {
+    color: #fff;
+}
+
+.form-label span {
+    color: #ff4f7d;
+}
+
+.form-input,
+.form-textarea {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0.85rem;
+    font-size: 0.95rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: inherit;
+    position: relative;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+    outline: none;
+    border-color: rgba(255, 80, 120, 0.6);
+    background: rgba(15, 23, 42, 0.9);
+    box-shadow: 
+        0 0 0 3px rgba(255, 80, 120, 0.15),
+        0 0 20px rgba(255, 80, 120, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+}
+
+.form-input:hover,
+.form-textarea:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.7);
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+    color: #64748b;
+}
+
+/* ==========================
+   CHECKBOX
+===========================*/
+.form-checkbox-group {
+    margin-bottom: 1.75rem;
+    padding: 1.25rem;
+    background: rgba(30, 41, 59, 0.3);
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+}
+
+.form-checkbox-group:hover {
+    background: rgba(30, 41, 59, 0.4);
+    border-color: rgba(255, 80, 120, 0.2);
+}
+
+.form-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    background: rgba(15, 23, 42, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.85rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.form-checkbox::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #ff4f7d, #a855f7);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+}
+
+.form-checkbox:hover {
+    background: rgba(15, 23, 42, 0.6);
+    border-color: rgba(255, 80, 120, 0.3);
+    transform: translateX(4px);
+}
+
+.form-checkbox:hover::before {
+    transform: scaleY(1);
+}
+
+.form-checkbox input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #ff4f7d;
+    transition: transform 0.2s ease;
+}
+
+.form-checkbox input[type="checkbox"]:checked {
+    transform: scale(1.1);
+}
+
+.form-checkbox span {
+    color: #cbd5e1;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.form-checkbox:hover span {
+    color: #fff;
+}
+
+/* ==========================
+   FILE UPLOAD
+===========================*/
+.text-sm {
+    font-size: 0.875rem;
+}
+
+.text-slate-500 {
+    color: #94a3b8;
+}
+
+.text-slate-600 {
+    color: #64748b;
+}
+
+.text-xs {
+    font-size: 0.75rem;
+}
+
+#filePreview {
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, rgba(255, 80, 120, 0.08), rgba(168, 85, 247, 0.08));
+    border: 1px solid rgba(255, 80, 120, 0.25);
+    border-radius: 0.85rem;
+    color: #cbd5e1;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#filePreview::before {
+    content: '📎';
+    font-size: 1.25rem;
+}
+
+/* File input styling */
+input[type="file"] {
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    padding: 0.65rem 1.25rem;
+    background: linear-gradient(135deg, rgba(255, 80, 120, 0.2), rgba(168, 85, 247, 0.2));
+    border: 1px solid rgba(255, 80, 120, 0.3);
+    border-radius: 0.65rem;
+    color: #ff7aab;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-right: 1rem;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: linear-gradient(135deg, rgba(255, 80, 120, 0.3), rgba(168, 85, 247, 0.3));
+    border-color: rgba(255, 80, 120, 0.5);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* ==========================
+   BUTTONS
+===========================*/
+.btn {
+    border-radius: 0.75rem;
+    padding: 0.85rem 1.75rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #ff4f7d, #a855f7);
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 60, 120, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 60, 120, 0.4);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary,
+.btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    backdrop-filter: blur(10px);
+}
+
+.btn-secondary:hover,
+.btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ==========================
+   FORM ACTIONS
+===========================*/
+.form-actions {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 2px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* ==========================
+   FORM ERROR
+===========================*/
+.form-error {
+    color: #fca5a5;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(239, 68, 68, 0.1);
+    border-left: 3px solid #ef4444;
+    border-radius: 0.5rem;
+}
+
+/* ==========================
+   RESPONSIVE
+===========================*/
+@media (max-width: 768px) {
+    .form-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    .form-card {
+        padding: 1.5rem;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}

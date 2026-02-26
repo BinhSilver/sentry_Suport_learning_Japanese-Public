@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{payment.success.title}">Payment Successful - Sentry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/payment/success.css}" rel="stylesheet" />
+</head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="~{Home/nav :: nav}"></div>
+
+    <main class="success-container">
+        <div class="success-card">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1 class="success-title" th:text="#{payment.success.title}">Payment Successful</h1>
+            <p class="success-message" th:text="${message}">Thank you for your payment!</p>
+            <div class="success-actions">
+                <a th:href="@{/premium}" class="btn btn-primary" th:text="#{nav.premium}">Premium</a>
+                <a th:href="@{/}" class="btn btn-secondary" th:text="#{nav.home}">Home</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{Home/footer :: footer}"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script th:src="@{/js/nav.js}"></script>
+</body>
+</html>

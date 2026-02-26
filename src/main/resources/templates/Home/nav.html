@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{nav.title}">Navigation</title>
+</head>
+<body>
+<header th:fragment="nav">
+    <nav>
+        <div>
+            <a href="/" class="nav-logo-link">
+                <div class="nav-logo">
+                    <span th:text="#{nav.brand}">Sentry</span>
+                    <span th:text="#{nav.brandJapanese}">日本語</span>
+                </div>
+            </a>
+            <div class="nav-search">
+                <div class="search-container">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="search" class="form-control" id="searchCourseInput"
+                               th:placeholder="#{search.course.placeholder}"
+                               aria-label="#{search.course.ariaLabel}">
+                    </div>
+                    <div id="searchResults">
+                        <!-- Search results will be populated here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            <div class="nav-menu">
+                <div sec:authorize="isAnonymous()">
+                    <select>
+                        <option value="EN" th:selected="${#locale.language == 'en'}">EN</option>
+                        <option value="VI" th:selected="${#locale.language == 'vi'}">VI</option>
+                    </select>
+                    <ul>
+                        <li><a th:href="@{/}" th:text="#{nav.home}">Home</a></li>
+
+                        <!-- Learning Dropdown -->
+                        <li class="dropdown">
+                            <button class="dropdown-btn" th:text="#{nav.learning}">Learning</button>
+                            <div class="dropdown-content">
+                                <a th:href="@{/courses/browse}" th:text="#{nav.courses}">Courses</a>
+                                <a th:href="@{/flashcards}" th:text="#{nav.flashcards}">Flashcards</a>
+                                <a th:href="@{/dictionary/search}" th:text="#{nav.dictionary}">Dictionary</a>
+                            </div>
+                        </li>
+
+                        <li><a th:href="@{/intro}" th:text="#{nav.introduction}">Introduction</a></li>
+                        <li><a th:href="@{/premium}" th:text="#{nav.premium}">Premium</a></li>
+                    </ul>
+                    <div class="flex gap-2">
+                        <a th:href="@{/login}" class="btn" th:text="#{nav.login}">Log In</a>
+                        <a th:href="@{/signup}" class="btn btn-primary" th:text="#{nav.signup}">Sign Up</a>
+                    </div>
+                </div>
+                <div sec:authorize="isAuthenticated()">
+                    <select>
+                        <option value="EN" th:selected="${#locale.language == 'en'}">EN</option>
+                        <option value="VI" th:selected="${#locale.language == 'vi'}">VI</option>
+                    </select>
+                    <ul>
+                        <li><a th:href="@{/}" th:text="#{nav.home}">Home</a></li>
+
+                        <!-- Learning Dropdown -->
+                        <li class="dropdown">
+                            <button class="dropdown-btn" th:text="#{nav.learning}">Learning</button>
+                            <div class="dropdown-content">
+                                <a th:href="@{/courses/browse}" th:text="#{nav.courses}">Courses</a>
+                                <a th:href="@{/flashcards}" th:text="#{nav.flashcards}">Flashcards</a>
+                                <a th:href="@{/dictionary/search}" th:text="#{nav.dictionary}">Dictionary</a>
+                            </div>
+                        </li>
+
+                        <!-- Social Dropdown -->
+                        <li class="dropdown">
+                            <button class="dropdown-btn" th:text="#{nav.social}">Social</button>
+                            <div class="dropdown-content">
+                                <a th:href="@{/chat}" th:text="#{nav.messages}">Messages</a>
+                                <a th:href="@{/AI/aIcall}" th:text="#{nav.aiChatbot}">AI Chatbot</a>
+                                <a th:href="@{/videocall}" th:text="#{nav.videoCall}">Video Call</a>
+                            </div>
+                        </li>
+
+                        <li><a th:href="@{/intro}" th:text="#{nav.introduction}">Introduction</a></li>
+                        <li sec:authorize="!hasAnyRole('ADMIN')">
+                            <a th:href="@{/premium}" th:text="#{nav.premium}">Premium</a>
+                        </li>
+                    </ul>
+                    <div class="relative">
+                        <button id="profileBtn" type="button" class="profile-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width: 1.25rem; height: 1.25rem; color: #cbd5e1;">
+                                <path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.75 20.1a8.25 8.25 0 0116.5 0 .9.9 0 01-.9.9H4.65a.9.9 0 01-.9-.9z" clip-rule="evenodd"/>
+                            </svg>
+                        </button>
+                        <div id="profileMenu" class="profile-menu">
+                            <a th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
+                            <a th:href="@{/teacher/dashboard}" sec:authorize="hasRole('TEACHER')" th:text="#{nav.dashboard}">Dashboard</a>
+                            <a th:href="@{/Admin/admindashboard}" sec:authorize="hasRole('ADMIN')" th:text="#{nav.admin}">Admin</a>
+                            <form th:action="@{/logout}" method="post" style="margin: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 0.5rem; margin-top: 0.5rem;">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                <button type="submit" class="profile-menu-btn" th:text="#{nav.logout}">Log Out</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<script th:src="@{/js/nav.js}"></script>
+<script>
+    // Language change function
+    function changeLanguage(lang) {
+        const currentUrl = window.location.href;
+        const url = new URL(currentUrl);
+        url.searchParams.set('lang', lang);
+        window.location.href = url.toString();
+    }
+
+</script>
+</body>
+</html>

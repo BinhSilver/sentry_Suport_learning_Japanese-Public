@@ -1,0 +1,92 @@
+/* Premium Upgrade Popup Styles */
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.55);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.popup-overlay.active {
+  display: flex;
+}
+
+.popup-box {
+  background: rgba(15, 23, 42, 0.95);
+  padding: 2rem;
+  border-radius: 1.25rem;
+  width: 360px;
+  border: 1px solid rgba(255, 80, 120, 0.35);
+  animation: popupShow 0.25s ease;
+  backdrop-filter: blur(20px);
+}
+
+.popup-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: #fff;
+}
+
+.popup-message {
+  font-size: 0.95rem;
+  color: #cbd5e1;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.popup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.popup-actions .btn {
+  padding: 0.625rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  font-size: 0.9rem;
+}
+
+.popup-actions .btn-primary {
+  background: linear-gradient(135deg, #ff4f7d, #a855f7);
+  color: white;
+}
+
+.popup-actions .btn-primary:hover {
+  background: linear-gradient(135deg, #ff6b8d, #b865f8);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 80, 120, 0.3);
+}
+
+.popup-actions .btn-secondary {
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.popup-actions .btn-secondary:hover {
+  background: rgba(148, 163, 184, 0.3);
+  color: #fff;
+}
+
+@keyframes popupShow {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+

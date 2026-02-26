@@ -1,0 +1,202 @@
+<!--form.html-->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${mode} == 'edit' ? #{course.form.edit.title} : #{course.form.create.title}">Course Form</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/course/course-form.css}" rel="stylesheet" />
+</head>
+
+<body>
+
+<!-- NAV -->
+<div th:replace="~{Home/nav :: nav}"></div>
+
+<main class="max-w-3xl"
+      th:data-msg-course-form-js-remove-image="#{course.form.js.removeImage}"
+      th:data-msg-course-form-js-image-size-error="#{course.form.js.imageSizeError}"
+      th:data-msg-course-form-js-invalid-file-type="#{course.form.js.invalidFileType}"
+      th:data-msg-course-form-js-error="#{course.form.js.error}">
+
+    <div class="form-header">
+        <h2 class="text-xl font-semibold"
+            th:text="${mode} == 'edit' ? #{course.form.edit.title} : #{course.form.create.title}">Course Form</h2>
+    </div>
+
+    <!-- Error Alert -->
+    <div th:if="${error}" class="alert alert-error">
+        <strong>Error:</strong> <span th:text="${error}"></span>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-card">
+        <form th:action="${formAction}"
+              th:object="${courseForm}"
+              method="post"
+              enctype="multipart/form-data"
+              id="courseForm">
+
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+            <!-- TITLE -->
+            <div class="form-group">
+                <label class="form-label" for="title" th:text="#{course.form.title.label}">Course Title *</label>
+                <input type="text"
+                       id="title"
+                       th:field="*{title}"
+                       required
+                       maxlength="255"
+                       class="form-input"
+                       th:placeholder="#{course.form.title.placeholder}"/>
+                <div th:if="${#fields.hasErrors('title')}" class="text-hint" style="color: #dc2626;">
+                    <span th:errors="*{title}"></span>
+                </div>
+            </div>
+
+            <!-- DESCRIPTION -->
+            <div class="form-group">
+                <label class="form-label" for="description" th:text="#{course.form.description.label}">Description</label>
+                <textarea rows="6"
+                          id="description"
+                          th:field="*{description}"
+                          maxlength="2000"
+                          class="form-textarea"
+                          th:placeholder="#{course.form.description.placeholder}"></textarea>
+                <p class="text-hint">
+                    <span id="descCount">0</span> / 2000 <span th:text="#{course.form.description.hint}">characters</span>
+                </p>
+                <div th:if="${#fields.hasErrors('description')}" class="text-hint" style="color: #dc2626;">
+                    <span th:errors="*{description}"></span>
+                </div>
+            </div>
+
+            <!-- IMAGE FILE UPLOAD -->
+            <div class="form-group">
+                <label class="form-label" for="imageFile" th:text="#{course.form.image.label}">Course Image</label>
+                <input type="file"
+                       name="imageFile"
+                       id="imageFileInput"
+                       accept="image/*"
+                       class="form-input">
+                <p class="text-hint" th:text="#{course.form.image.hint}">Accepted: JPG, PNG, GIF, WEBP (Max: 10MB)</p>
+                <div id="imagePreview"></div>
+            </div>
+
+            <!-- IMAGE URL (Alternative) -->
+            <div class="form-group">
+                <label class="form-label" for="imageUrl" th:text="#{course.form.imageUrl.label}">Or Image URL</label>
+                <input type="url"
+                       id="imageUrl"
+                       th:field="*{imageUrl}"
+                       th:placeholder="#{course.form.imageUrl.placeholder}"
+                       class="form-input"/>
+                <p class="text-hint" th:text="#{course.form.imageUrl.hint}">Direct link to an image</p>
+            </div>
+
+            <!-- OPTIONS -->
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" th:field="*{isHidden}">
+                    <span th:text="#{course.form.hidden.label}">Hidden (Not visible to students)</span>
+                </label>
+            </div>
+
+        
+
+            <!-- BUTTONS -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${mode} == 'edit' ? #{course.form.update.btn} : #{course.form.create.btn}">Submit</span>
+                </button>
+
+                <!-- Edit Lessons button - only show in edit mode -->
+                <button type="button"
+                        th:if="${mode == 'edit' and courseId != null}"
+                        th:data-course-id="${courseId}"
+                        onclick="saveAndEditLessons(this)"
+                        class="btn btn-secondary"
+                        th:text="#{course.form.saveAndEdit.btn}">
+                    Save & Edit Lessons 
+                </button>
+
+                <a th:href="@{/teacher/dashboard}" class="btn btn-secondary" th:text="#{course.form.cancel.btn}">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{Home/footer :: footer}"></div>
+
+<script th:src="@{/js/nav.js}"></script>
+<script th:src="@{/js/course-form.js}"></script>
+
+<script>
+    // Inline character counter as fallback
+    document.addEventListener('DOMContentLoaded', function() {
+        const descTextarea = document.getElementById('description');
+        const descCount = document.getElementById('descCount');
+
+        if (descTextarea && descCount) {
+            function updateCount() {
+                descCount.textContent = descTextarea.value.length;
+            }
+            descTextarea.addEventListener('input', updateCount);
+            updateCount();
+        }
+    });
+
+    // Save form and redirect to edit lessons
+    function saveAndEditLessons(button) {
+        const courseId = button.getAttribute('data-course-id');
+        const form = document.getElementById('courseForm');
+        
+        console.log('=== saveAndEditLessons ===');
+        console.log('Course ID:', courseId);
+        console.log('Current form action:', form.action);
+        console.log('Form method:', form.method);
+        
+        // Validate required fields
+        const titleInput = document.getElementById('title');
+        if (!titleInput.value.trim()) {
+            alert('[[#{course.form.error.title}]]');
+            titleInput.focus();
+            return;
+        }
+        
+        // Ensure form action is correct
+        const correctAction = '/teacher/course/edit/' + courseId;
+        console.log('Setting form action to:', correctAction);
+        form.action = correctAction;
+        
+        // Create a hidden input to track that we want to redirect to lessons
+        let redirectInput = form.querySelector('input[name="redirectToLessons"]');
+        if (!redirectInput) {
+            redirectInput = document.createElement('input');
+            redirectInput.type = 'hidden';
+            redirectInput.name = 'redirectToLessons';
+            form.appendChild(redirectInput);
+        }
+        redirectInput.value = 'true';
+        
+        console.log('Final form action:', form.action);
+        console.log('Submitting form...');
+        
+        // Submit the form
+        form.submit();
+    }
+</script>
+
+</body>
+</html>

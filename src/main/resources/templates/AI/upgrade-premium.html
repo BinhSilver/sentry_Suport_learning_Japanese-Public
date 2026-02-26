@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{upgrade.title}">Nâng cấp Premium - AI Call | Sentry</title>
+    
+    <!-- CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/ai/upgrade-premium.css}" rel="stylesheet" />
+    
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+</head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="~{Home/nav :: nav}"></div>
+
+    <!-- Main Content -->
+    <main class="upgrade-premium-container">
+        <div class="upgrade-content">
+            <!-- Icon Section -->
+            <div class="icon-section">
+                <div class="icon-wrapper">
+                    <i class="fas fa-lock"></i>
+                </div>
+            </div>
+
+            <!-- Title Section -->
+            <div class="title-section">
+                <h1 class="main-title" th:text="#{upgrade.mainTitle}">Tính năng Premium</h1>
+                <p class="subtitle" th:text="#{upgrade.subtitle}">AI Call chỉ dành cho thành viên Premium</p>
+            </div>
+
+            <!-- Message Section -->
+            <div class="message-section">
+                <div class="message-card">
+                    <div class="message-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h2 th:text="#{upgrade.messageTitle}">Trải nghiệm AI Call tuyệt vời</h2>
+                    <p class="message-text" th:text="#{upgrade.messageText}">
+                        Với Premium, bạn sẽ được sử dụng tính năng AI Call - trò chuyện với AI bằng giọng nói 
+                        để học tiếng Nhật một cách tự nhiên và hiệu quả nhất.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="features-section">
+                <h3 class="features-title" th:text="#{upgrade.featuresTitle}">Lợi ích khi nâng cấp Premium:</h3>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-microphone-alt"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4 th:text="#{upgrade.feature.aiCall.title}">AI Call</h4>
+                            <p th:text="#{upgrade.feature.aiCall.description}">Trò chuyện với AI bằng giọng nói</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-infinity"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4 th:text="#{upgrade.feature.unlimited.title}">Truy cập không giới hạn</h4>
+                            <p th:text="#{upgrade.feature.unlimited.description}">Học mọi lúc, mọi nơi không giới hạn</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4 th:text="#{upgrade.feature.premiumContent.title}">Nội dung cao cấp</h4>
+                            <p th:text="#{upgrade.feature.premiumContent.description}">Truy cập tất cả khóa học và bài học</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <div class="feature-content">
+                            <h4 th:text="#{upgrade.feature.prioritySupport.title}">Hỗ trợ ưu tiên</h4>
+                            <p th:text="#{upgrade.feature.prioritySupport.description}">Được hỗ trợ 24/7 với độ ưu tiên cao</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Section -->
+            <div class="cta-section">
+                <a th:href="@{/premium}" class="cta-button">
+                    <span th:text="#{upgrade.upgradeNow}">Nâng cấp ngay</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+                <a th:href="@{/}" class="back-button">
+                    <i class="fas fa-arrow-left"></i>
+                    <span th:text="#{upgrade.backToHome}">Quay lại trang chủ</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{Home/footer :: footer}"></div>
+
+    <!-- Scripts -->
+    <script th:src="@{/js/nav.js}"></script>
+    <script th:src="@{/js/ai/upgrade-premium.js}"></script>
+</body>
+</html>
+

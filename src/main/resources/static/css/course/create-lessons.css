@@ -1,0 +1,405 @@
+/* ===========================================
+   CREATE LESSONS FORM STYLE (Dark UI Synced)
+   =========================================== */
+
+/* ===== GLOBAL LAYOUT ===== */
+main.max-w-5xl {
+    margin: 0 auto;
+    padding: 2.5rem 1.75rem;
+    font-family: 'Inter', sans-serif;
+    color: #e2e8f0;
+    background-color: #0f172a;
+    line-height: 1.6;
+}
+
+/* ===== HEADER ===== */
+.form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.form-header h2 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #f8fafc;
+}
+
+.form-header .btn {
+    background-color: transparent;
+    border: 1px solid #334155;
+    color: #f1f5f9;
+    padding: 0.55rem 1.2rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition: all 0.25s ease-in-out;
+}
+
+.form-header .btn:hover {
+    background-color: #1e293b;
+    border-color: #475569;
+}
+
+/* ===== STEP INDICATOR ===== */
+.wizard-steps {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin: 1rem 0 2rem;
+    background-color: #1e293b;
+    border-radius: 0.75rem;
+    padding: 1rem 1.5rem;
+}
+
+.wizard-step {
+    text-align: center;
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+.wizard-step.active {
+    color: #3b82f6;
+    font-weight: 600;
+}
+
+.wizard-step.completed {
+    color: #22c55e;
+}
+
+/* ===== SECTION CARD ===== */
+.form-section {
+    background: #ffffff;
+    border-radius: 0.85rem;
+    padding: 1.75rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    margin-bottom: 2rem;
+    color: #0f172a;
+}
+
+.form-section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    color: #0f172a;
+    border-left: 4px solid #ef4444;
+    padding-left: 0.75rem;
+}
+
+/* ===== INPUTS ===== */
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-label {
+    display: block;
+    font-weight: 500;
+    color: #1e293b;
+    margin-bottom: 0.4rem;
+}
+
+.form-input,
+.form-textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #cbd5e1;
+    background-color: #f9fafb;
+    font-size: 1rem;
+    color: #0f172a;
+    transition: all 0.2s ease;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+    border-color: #ef4444;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    outline: none;
+}
+
+.text-hint {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-top: 0.25rem;
+}
+
+/* ===== DYNAMIC LISTS ===== */
+.dynamic-list {
+    background-color: #f1f5f9;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid #e2e8f0;
+}
+
+.dynamic-item {
+    background-color: #ffffff;
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid #ef4444;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s;
+}
+
+.dynamic-item:hover {
+    transform: translateY(-2px);
+}
+
+/* ===== ADD / REMOVE BUTTONS ===== */
+.btn-add-item,
+.btn-remove-item {
+    display: inline-block;
+    padding: 0.55rem 1.25rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s ease;
+}
+
+.btn-add-item {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    margin-top: 0.5rem;
+}
+
+.btn-add-item:hover {
+    background-color: #fca5a5;
+    color: #7f1d1d;
+}
+
+.btn-remove-item {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    margin-top: 0.5rem;
+}
+
+.btn-remove-item:hover {
+    background-color: #fecaca;
+}
+
+/* ===== EXCEL IMPORT SECTION ===== */
+.excel-import-section {
+    background-color: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.btn-excel-import {
+    background-color: #22c55e;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-excel-import:hover {
+    background-color: #16a34a;
+}
+
+.excel-import-hint {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: 0.5rem;
+}
+
+/* ===== FORM ACTIONS ===== */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+/* Main Buttons */
+.btn {
+    display: inline-block;
+    padding: 0.7rem 1.4rem;
+    border-radius: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Primary (Red) */
+.btn-primary {
+    background-color: #ef4444;
+    color: white;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #dc2626;
+}
+
+/* Secondary (Dark) */
+.btn-secondary {
+    background-color: transparent;
+    border: 1px solid #475569;
+    color: #f1f5f9;
+}
+
+.btn-secondary:hover {
+    background-color: #1e293b;
+    border-color: #64748b;
+}
+
+/* ===== ALERTS ===== */
+.alert {
+    padding: 1rem 1.25rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.alert-success {
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+
+.alert-error {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+/* ===== VIDEO PREVIEW ===== */
+.video-preview-container {
+    margin-top: 0.75rem;
+    background-color: #f9fafb;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    text-align: center;
+    color: #475569;
+    font-size: 0.9rem;
+}
+/* ===== PROGRESS BAR STEPS ===== */
+.progress-container {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    margin: 2rem auto 3rem;
+    text-align: center;
+}
+
+.progress-bar {
+    position: absolute;
+    top: 25px;
+    left: 10%;
+    width: 80%;
+    height: 4px;
+    background: #1e293b;
+    border-radius: 2px;
+    z-index: 0;
+}
+
+.progress-fill {
+    position: absolute;
+    top: 25px;
+    left: 10%;
+    height: 4px;
+    background: #ef4444;
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.6s ease;
+    z-index: 1;
+}
+
+.progress-steps {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.step p {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+}
+
+.step.active,
+.step.completed {
+    color: #ef4444;
+}
+
+.step .circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 2px solid #475569;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.step.active .circle {
+    border-color: #ef4444;
+    background: #ef4444;
+    color: white;
+}
+
+.step.completed .circle {
+    border-color: #ef4444;
+    background: #0f172a;
+    color: #ef4444;
+}
+/* ===== AI VOCAB GENERATOR ===== */
+.ai-vocab-generator {
+    background: #f9fafb;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.ai-input-group {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.btn-ai {
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.25rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.btn-ai:hover {
+    background: #2563eb;
+}
+
+#aiStatus {
+    font-size: 0.85rem;
+    color: #64748b;
+}

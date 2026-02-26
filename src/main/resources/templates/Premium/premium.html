@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Premium Plans - Sentry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <link th:href="@{/css/premium/premium.css}" rel="stylesheet" />
+  <meta name="_csrf" th:content="${_csrf.token}" />
+  <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <main class="premium-container">
+    <div class="premium-header">
+      <h1 th:text="#{premium.title}">Nâng cấp lên Premium</h1>
+      <p th:text="#{premium.description}">Mở khóa toàn bộ tính năng cao cấp và tận hưởng trải nghiệm học tập tốt nhất</p>
+    </div>
+
+    <!-- Alert Messages -->
+    <div id="alertMessage" class="alert"></div>
+
+    <!-- Plans Grid -->
+    <div class="plans-grid" th:if="${!plans.isEmpty()}">
+      <div th:each="plan, iterStat : ${plans}" 
+           class="plan-card" 
+           th:classappend="${iterStat.index == 1} ? 'featured' : ''">
+        <div class="plan-name" th:text="${plan.planName}"></div>
+        <div class="plan-price">
+          <span th:text="${#numbers.formatDecimal(plan.price, 1, 'COMMA', 2, 'POINT')}"></span>
+          <span class="plan-price-unit" th:text="#{premium.priceUnit}"> VNĐ</span>
+        </div>
+        <div class="plan-duration">
+          <span th:text="${plan.durationInMonths}"></span>
+          <span th:text="' ' + #{premium.duration.months}"></span>
+        </div>
+        <div class="plan-description" th:if="${plan.description != null and !plan.description.isEmpty()}" th:text="${plan.description}"></div>
+        <div class="plan-description" th:if="${plan.description == null or plan.description.isEmpty()}" th:text="#{premium.defaultDescription}"></div>
+        <ul class="plan-features">
+          <li th:text="#{premium.features.unlimited}">Truy cập không giới hạn</li>
+          <li th:text="#{premium.features.prioritySupport}">Hỗ trợ ưu tiên 24/7</li>
+          <li th:text="#{premium.features.analytics}">Phân tích chi tiết</li>
+          <li th:text="#{premium.features.noAds}">Không quảng cáo</li>
+        </ul>
+        <button class="plan-button" 
+                th:data-plan-id="${plan.planID}"
+                th:onclick="'purchasePlan(' + ${plan.planID} + ')'"
+                sec:authorize="isAuthenticated() and !hasAnyRole('ADMIN')"
+                th:text="#{payment.buyNow}">
+          Mua ngay
+        </button>
+        <a th:href="@{/login}" class="plan-button" sec:authorize="!isAuthenticated()" th:text="#{payment.loginToBuy}">
+          Đăng nhập để mua
+        </a>
+        <div class="plan-button" 
+             style="background: #6b7280; cursor: not-allowed; opacity: 0.6;"
+             sec:authorize="hasAnyRole('ADMIN')"
+             th:text="#{premium.notAvailable}">
+          Not Available
+        </div>
+      </div>
+    </div>
+
+    <div class="no-plans" th:if="${plans.isEmpty()}" th:text="#{premium.noPlans}">
+      Hiện tại chưa có gói premium nào. Vui lòng quay lại sau.
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <script th:src="@{/js/nav.js}"></script>
+  <!-- I18n data for JavaScript -->
+  <script th:inline="javascript">
+      window.i18n = {
+          payment: {
+              processing: /*[[#{payment.processing}]]*/ 'Đang xử lý...',
+              buyNow: /*[[#{payment.buyNow}]]*/ 'Mua ngay',
+              noCheckoutUrl: /*[[#{payment.noCheckoutUrl}]]*/ 'Không nhận được link thanh toán',
+              errorOccurred: /*[[#{payment.errorOccurred}]]*/ 'Có lỗi xảy ra. Vui lòng thử lại sau.'
+          }
+      };
+  </script>
+  <script th:src="@{/js/premium.js}"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,797 @@
+ <!DOCTYPE html>
+
+<html lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
+
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:if="${!showUpgrade}" th:text="#{aicall.pageTitle}">Chatbot AI với giọng nói</title>
+    <title th:if="${showUpgrade}" th:text="#{upgrade.title}">Nâng cấp Premium - AI Call | Sentry</title>
+
+    <!-- CSS -->
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link th:href="@{/css/index.css}" rel="stylesheet" />
+
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    
+    <!-- CSS for upgrade premium page -->
+    <link th:href="@{/css/ai/upgrade-premium.css}" rel="stylesheet" />
+
+    <meta name="_csrf" th:content="${_csrf.token}" />
+
+
+
+    <!-- Custom CSS for chat -->
+
+    <style>
+
+        .chat-messages {
+
+            height: 500px;
+
+            overflow-y: auto;
+
+            padding: 1.5rem;
+
+            scroll-behavior: smooth;
+
+        }
+
+
+
+        /* Custom scrollbar for chat container */
+
+        .chat-messages::-webkit-scrollbar {
+
+            width: 6px;
+
+        }
+
+
+
+        .chat-messages::-webkit-scrollbar-track {
+
+            background: rgba(255, 255, 255, 0.05);
+
+            border-radius: 3px;
+
+        }
+
+
+
+        .chat-messages::-webkit-scrollbar-thumb {
+
+            background: rgba(255, 255, 255, 0.3);
+
+            border-radius: 3px;
+
+        }
+
+
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+
+            background: rgba(255, 255, 255, 0.5);
+
+        }
+
+
+
+        /* Firefox scrollbar */
+
+        .chat-messages {
+
+            scrollbar-width: thin;
+
+            scrollbar-color: rgba(255, 255, 255, 0.3) rgba(255, 255, 255, 0.05);
+
+        }
+
+
+
+        /* Responsive design for mobile */
+
+        @media (max-width: 640px) {
+
+            .chat-messages {
+
+                height: 400px;
+
+                padding: 1rem;
+
+            }
+
+
+
+            /* On mobile, stack controls vertically */
+
+            .control-panel {
+
+                padding: 1rem;
+
+            }
+
+
+
+            .jlpt-selector {
+
+                position: static !important;
+
+                margin-top: 0.75rem;
+
+                justify-content: center;
+
+            }
+
+
+
+            .jlpt-selector label {
+
+                display: inline-block;
+
+                margin-right: 0.5rem;
+
+            }
+
+        }
+
+    </style>
+
+
+
+    <!-- jQuery (required for course search) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- ResponsiveVoice JS -->
+    <script src="https://code.responsivevoice.org/responsivevoice.js?key=YC77U5uD"></script>
+
+</head>
+
+<body class="bg-gray-900">
+
+    <!-- Include admin navigation -->
+
+    <div th:replace="Home/nav :: nav"></div>
+
+    <!-- Upgrade Premium Content (shown when user is free or expired) -->
+    <div th:if="${showUpgrade}">
+        <main class="upgrade-premium-container">
+            <div class="upgrade-content">
+                <!-- Icon Section -->
+                <div class="icon-section">
+                    <div class="icon-wrapper">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                </div>
+
+                <!-- Title Section -->
+                <div class="title-section">
+                    <h1 class="main-title" th:text="#{upgrade.mainTitle}">Tính năng Premium</h1>
+                    <p class="subtitle" th:text="#{upgrade.subtitle}">AI Call chỉ dành cho thành viên Premium</p>
+                </div>
+
+                <!-- Message Section -->
+                <div class="message-section">
+                    <div class="message-card">
+                        <div class="message-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h2 th:text="#{upgrade.messageTitle}">Trải nghiệm AI Call tuyệt vời</h2>
+                        <p class="message-text" th:text="#{upgrade.messageText}">
+                            Với Premium, bạn sẽ được sử dụng tính năng AI Call - trò chuyện với AI bằng giọng nói 
+                            để học tiếng Nhật một cách tự nhiên và hiệu quả nhất.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Features Section -->
+                <div class="features-section">
+                    <h3 class="features-title" th:text="#{upgrade.featuresTitle}">Lợi ích khi nâng cấp Premium:</h3>
+                    <div class="features-grid">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-microphone-alt"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 th:text="#{upgrade.feature.aiCall.title}">AI Call</h4>
+                                <p th:text="#{upgrade.feature.aiCall.description}">Trò chuyện với AI bằng giọng nói</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-infinity"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 th:text="#{upgrade.feature.unlimited.title}">Truy cập không giới hạn</h4>
+                                <p th:text="#{upgrade.feature.unlimited.description}">Học mọi lúc, mọi nơi không giới hạn</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 th:text="#{upgrade.feature.premiumContent.title}">Nội dung cao cấp</h4>
+                                <p th:text="#{upgrade.feature.premiumContent.description}">Truy cập tất cả khóa học và bài học</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h4 th:text="#{upgrade.feature.prioritySupport.title}">Hỗ trợ ưu tiên</h4>
+                                <p th:text="#{upgrade.feature.prioritySupport.description}">Được hỗ trợ 24/7 với độ ưu tiên cao</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTA Section -->
+                <div class="cta-section">
+                    <a th:href="@{/Premium/premium}" class="cta-button">
+                        <span th:text="#{upgrade.upgradeNow}">Nâng cấp ngay</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a th:href="@{/}" class="back-button">
+                        <i class="fas fa-arrow-left"></i>
+                        <span th:text="#{upgrade.backToHome}">Quay lại trang chủ</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<!-- AI Chat Container (shown when user has premium) -->
+
+<div th:if="${!showUpgrade}" class="container mx-auto p-6">
+
+    <!-- Header -->
+
+    <div class="bg-black/30 backdrop-blur-sm p-6 rounded-xl shadow-xl mb-6">
+
+        <h1 class="text-2xl font-bold text-slate-300 mb-2" th:text="#{ai.title}">Sentry - Japanese Chatbot</h1>
+
+        <p class="text-slate-400" th:text="#{ai.subtitle}">Select JLPT level and chat with Sentry in Japanese!</p>
+
+    </div>
+
+
+
+    <!-- Chat Interface -->
+
+    <div class="bg-black/30 backdrop-blur-sm border border-white/10 rounded-xl shadow-xl overflow-hidden">
+
+        <!-- Chat Messages Container -->
+
+        <div id="chatOutput" class="chat-messages"></div>
+
+
+
+        <!-- Control Panel -->
+
+        <div class="control-panel bg-black/20 backdrop-blur-sm border-t border-white/10 p-4 relative">
+
+            <!-- Voice Button - Center -->
+
+            <div class="flex justify-center">
+
+                <button id="toggleButton" onclick="toggleRecognition()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition-all duration-200 font-medium flex items-center gap-2">
+
+                    <i class="fas fa-microphone text-lg"></i>
+
+                    <span id="buttonText" th:text="#{ai.startSpeaking}">Start Speaking</span>
+
+                </button>
+
+            </div>
+
+
+
+            <!-- JLPT Level Selector - Next to Voice Button -->
+
+            <div class="jlpt-selector absolute top-1/2 transform -translate-y-1/2 flex items-center gap-2" style="right: 1rem; margin-left: 15px;">
+
+                <label class="text-slate-300 text-sm font-medium">JLPT:</label>
+
+                <select id="jlptLevel" class="bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+
+                    <option value="N5">N5</option>
+
+                    <option value="N4">N4</option>
+
+                    <option value="N3">N3</option>
+
+                    <option value="N2">N2</option>
+
+                    <option value="N1" selected>N1</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- Footer (only show when upgrade) -->
+    <div th:if="${showUpgrade}" th:replace="Home/footer :: footer"></div>
+
+<!-- Scripts -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:src="@{/js/nav.js}"></script>
+
+    <!-- Upgrade Premium Script (only load when upgrade) -->
+    <script th:if="${showUpgrade}" th:src="@{/js/ai/upgrade-premium.js}"></script>
+
+<script th:if="${!showUpgrade}" th:inline="javascript">
+
+    /*<![CDATA[*/
+
+// API calls giờ sử dụng server-side proxy để bảo mật
+
+    // Lấy ngôn ngữ hiện tại của user từ Thymeleaf
+    const currentLanguage = /*[[${#locale.language} ?: 'vi']]*/ 'vi';
+    console.log('Current language detected:', currentLanguage, 'from Thymeleaf locale');
+
+    // Kiểm tra hỗ trợ SpeechRecognition
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+
+        alert('Trình duyệt không hỗ trợ nhận diện giọng nói.');
+
+    }
+
+
+
+    const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+    if (recognition) {
+
+        recognition.lang = 'ja-JP';
+
+        recognition.interimResults = false;
+
+        recognition.continuous = false;
+
+    }
+
+
+
+    const toggleButton = document.getElementById('toggleButton');
+
+    const buttonText = document.getElementById('buttonText');
+
+    const chatOutput = document.getElementById('chatOutput');
+
+    let isListening = false;
+
+    let lastRequestTime = 0;
+
+    const REQUEST_DELAY = 2000; // 2 giây giữa các request
+
+    // ✅ Check premium status từ server
+    const showUpgrade = /*[[ ${showUpgrade ?: false} ]]*/ false;
+
+    // FIX 1: Avatar mặc định dựa trên gender
+
+    const userGender = /*[[ ${authUser?.gender ?: 'Khác'} ]]*/ 'Khác';
+    let currentUserAvatar = /*[[ ${authUser?.avatar ?: ''} ]]*/ '';
+
+    // Nếu không có avatar tùy chỉnh, dùng avatar mặc định theo gender
+    if (!currentUserAvatar) {
+        if (userGender === 'Nam') {
+            currentUserAvatar = '/images/nam.jpg';
+        } else if (userGender === 'Nữ') {
+            currentUserAvatar = '/images/nu.jpg';
+        } else {
+            currentUserAvatar = '/images/default-avatar.svg'; // Fallback cho gender khác
+        }
+    }
+
+    const aiAvatarUrl = 'https://cdn-icons-png.flaticon.com/512/4712/4712104.png';
+
+
+
+    // Xử lý kết quả giọng nói
+
+    recognition.onresult = async (event) => {
+
+        const transcript = event.results[0][0].transcript.trim();
+
+        if (!transcript) return;
+
+        // ✅ Check premium trước khi xử lý kết quả giọng nói
+        if (showUpgrade) {
+            appendMessage(/*[[#{ai.premiumRequired}]]*/ '🔑 You need to upgrade to Premium to use the AI Call feature.', 'error-message');
+            stopListening();
+            return;
+        }
+
+        appendMessage(transcript, 'user-message');
+
+        await sendToAI(transcript);
+
+    };
+
+
+
+    recognition.onerror = (event) => {
+
+        appendMessage(`Lỗi nhận diện: ${event.error}`, 'error-message');
+
+        stopListening();
+
+    };
+
+
+
+    recognition.onend = () => {
+
+        if (isListening) {
+
+            stopListening();
+
+            appendMessage(/*[[#{ai.stoppedListening}]]*/ 'Stopped listening.', 'error-message');
+
+        }
+
+    };
+
+
+
+    function toggleRecognition() {
+
+        if (!recognition) return;
+
+        // ✅ Check premium: Nếu user không có premium, hiển thị message thay vì bắt đầu nhận diện
+        if (showUpgrade) {
+            appendMessage(/*[[#{ai.premiumRequired}]]*/ '🔑 You need to upgrade to Premium to use the AI Call feature.', 'error-message');
+            return;
+        }
+
+        if (!isListening) {
+
+            startListening();
+
+        } else {
+
+            stopListening();
+
+        }
+
+    }
+
+
+
+    function startListening() {
+
+        appendMessage(' ' + /*[[#{ai.listening}]]*/ 'Listening...', 'error-message');
+
+        recognition.start();
+
+        toggleButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+
+        toggleButton.classList.add('bg-red-600', 'hover:bg-red-500');
+
+        buttonText.textContent = /*[[#{ai.listening}]]*/ 'Listening...';
+
+        isListening = true;
+
+    }
+
+
+
+    function stopListening() {
+
+        recognition.stop();
+
+        toggleButton.classList.remove('bg-red-600', 'hover:bg-red-500');
+
+        toggleButton.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+
+        buttonText.textContent = /*[[#{ai.startSpeaking}]]*/ 'Start Speaking';
+
+        isListening = false;
+
+    }
+
+
+
+    function appendMessage(message, className) {
+
+        const messageDiv = document.createElement('div');
+
+        messageDiv.className = `flex ${className === 'user-message' ? 'justify-end' : className === 'ai-message' ? 'justify-start' : 'justify-center'}`;
+
+
+
+        const wrapper = document.createElement('div');
+
+        wrapper.className = `max-w-[80%] p-4 rounded-lg ${
+
+            className === 'user-message'
+
+                ? 'bg-indigo-600 text-white'
+
+                : className === 'ai-message'
+
+                ? 'bg-white/10 text-slate-300 border border-white/10'
+
+                : 'text-white'
+
+        }`;
+
+
+
+        // Thêm avatar cho user và AI messages
+
+        if (className === 'ai-message' || className === 'user-message') {
+
+            const avatarContainer = document.createElement('div');
+
+            avatarContainer.className = 'flex items-start gap-3';
+
+
+
+            const avatar = document.createElement('img');
+
+            avatar.className = 'w-8 h-8 rounded-full object-cover flex-shrink-0';
+
+            avatar.src = className === 'ai-message' ? aiAvatarUrl : currentUserAvatar;
+
+            avatar.alt = 'Avatar';
+
+
+
+            const content = document.createElement('div');
+
+            content.className = 'flex-1';
+
+            content.textContent = message;
+
+
+
+            avatarContainer.appendChild(avatar);
+
+            avatarContainer.appendChild(content);
+
+            wrapper.appendChild(avatarContainer);
+
+        } else {
+
+            // Error messages không có avatar
+
+            wrapper.textContent = message;
+
+        }
+
+
+
+        messageDiv.appendChild(wrapper);
+
+        chatOutput.appendChild(messageDiv);
+
+
+
+        // Auto scroll to bottom for new messages
+
+        requestAnimationFrame(() => {
+
+            chatOutput.scrollTop = chatOutput.scrollHeight;
+
+        });
+
+    }
+
+
+
+    async function sendToAI(query) {
+
+        // ✅ Check premium trước khi gửi request
+        if (showUpgrade) {
+            appendMessage(/*[[#{ai.premiumRequired}]]*/ '🔑 You need to upgrade to Premium to use the AI Call feature.', 'error-message');
+            return;
+        }
+
+        const now = Date.now();
+
+        if (now - lastRequestTime < REQUEST_DELAY) {
+
+            const remainingTime = Math.ceil((REQUEST_DELAY - (now - lastRequestTime)) / 1000);
+
+            const waitMessage = /*[[#{ai.waitMessage}]]*/ '⏳ Please wait {0} seconds before sending the next message.';
+            appendMessage(waitMessage.replace('{0}', remainingTime), 'error-message');
+
+            return;
+
+        }
+
+        lastRequestTime = now;
+
+
+
+        try {
+
+            appendMessage(/*[[#{ai.processing}]]*/ 'Processing...', 'error-message');
+
+
+
+            // Lấy trình độ JLPT đã chọn
+
+            const jlptLevel = document.getElementById('jlptLevel').value;
+
+
+
+            // Gọi API server-side (AI Call - premium feature)
+
+            const response = await fetch('/api/ai/call', {
+
+                method: 'POST',
+
+                headers: {
+
+                    'Content-Type': 'application/json',
+
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]')?.getAttribute('content')
+
+                },
+
+                body: JSON.stringify({
+
+                    message: query,
+
+                    jlptLevel: jlptLevel,
+
+                    language: currentLanguage
+
+                })
+
+            });
+
+
+
+            // ✅ Check response status trước khi parse JSON
+            if (response.status === 403) {
+                const errorData = await response.json();
+                appendMessage('🔑 ' + (errorData.error || /*[[#{ai.premiumRequired}]]*/ '🔑 You need to upgrade to Premium to use the AI Call feature.'), 'error-message');
+                return; // Chỉ hiển thị message, không redirect
+            }
+
+            const data = await response.json();
+
+
+
+            if (data.success) {
+
+                handleAIResponse(data.response);
+
+            } else {
+
+                throw new Error(data.error || 'Lỗi không xác định');
+
+            }
+
+
+
+        } catch (error) {
+
+            console.error('Lỗi AI:', error);
+
+
+
+            if (error.message.includes('429') || error.message.includes('rate limit')) {
+
+                appendMessage(/*[[#{ai.rateLimitMessage}]]*/ '⚠️ API rate limit reached. Please wait 30 seconds and try again.', 'error-message');
+
+            } else if (error.message.includes('403') || error.message.includes('daily limit') || error.message.includes('Premium')) {
+
+                appendMessage(/*[[#{ai.premiumRequired}]]*/ '🔑 You need to upgrade to Premium to use the AI Call feature.', 'error-message');
+                // Chỉ hiển thị message, không redirect
+
+            } else {
+
+                appendMessage(/*[[#{ai.connectionError}]]*/ 'Connection error to AI. Please try again.', 'error-message');
+
+            }
+
+        }
+
+    }
+
+
+
+    function handleAIResponse(response) {
+
+        let fullResponse = response.trim();
+
+        // Xử lý câu trả lời dạng "「Có」... hoặc 「Không」..."
+        let cleaned = fullResponse;
+        if (/^(「Có|Có)/.test(cleaned)) {
+            cleaned = cleaned.replace(/^(「Có」|Có)\s*/, '').trim();
+        } else if (/^(「Không|Không)/.test(cleaned)) {
+            cleaned = 'Câu hỏi không đúng, vui lòng hỏi lại.';
+        }
+
+        // Hiển thị full response trong UI
+        appendMessage(cleaned, 'ai-message');
+
+        // Tạo text chỉ để đọc (chỉ phần tiếng Nhật, bỏ phần giải thích)
+        let textToSpeak = cleaned;
+
+        // Tìm ký tự "[" đầu tiên (bắt đầu phần correction) và cắt bỏ từ đó trở đi
+        const bracketIndex = textToSpeak.indexOf('[');
+        if (bracketIndex !== -1) {
+            textToSpeak = textToSpeak.substring(0, bracketIndex).trim();
+        }
+
+        // Phát giọng nói (chỉ phần tiếng Nhật)
+        if (window.responsiveVoice && typeof responsiveVoice.speak === 'function') {
+            responsiveVoice.speak(textToSpeak, 'Japanese Female', {
+
+                rate: 1.0,
+
+                onstart: () => console.log('Đang phát giọng nói...'),
+
+                onend: () => console.log('Đã phát xong.')
+
+            });
+
+        }
+
+    }
+
+
+
+    // Khởi động khi trang tải xong
+
+    window.addEventListener('load', () => {
+
+        console.log('ResponsiveVoice ready:', !!window.responsiveVoice);
+
+        appendMessage('こんにちは！私はSentryです。日本語で話しかけてください。JLPTレベルを選んで、適切な漢字レベルでお手伝いします！', 'ai-message');
+
+    });
+
+    /*]]>*/
+
+</script>
+
+  <script th:src="@{/js/nav.js}"></script>
+
+  <script th:inline="javascript">
+      /*<![CDATA[*/
+      const i18n = {
+          viewDetails: /*[[#{course.viewDetails}]]*/ 'Xem chi tiết',
+          noResults:   /*[[#{search.noResults}]]*/ 'Không tìm thấy khóa học nào.'
+      };
+      /*]]>*/
+  </script>
+
+
+
+
+  <!-- Course Search Script -->
+  <script th:src="@{/js/course-search.js}"></script>
+  <script th:src="@{/js/nav.js}"></script>
+</body>
+
+</html> 

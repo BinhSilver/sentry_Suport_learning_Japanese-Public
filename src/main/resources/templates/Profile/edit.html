@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{profileEdit.title}">Edit profile - Sentry</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link th:href="@{/css/common.css}" rel="stylesheet">
+    <link th:href="@{/css/profile.css}" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAV -->
+<div th:replace="~{Home/nav :: nav}"></div>
+
+<!-- Main Content -->
+<main class="max-w-4xl" style="padding-top: 2rem; padding-bottom: 2rem;">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-header-content">
+            <div class="page-header-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" />
+                </svg>
+            </div>
+            <div>
+                <h1 th:text="#{profileEdit.editProfile}">Edit Profile</h1>
+                <p th:text="#{profileEdit.updateInfo}">Update your information</p>
+            </div>
+        </div>
+        <a href="/profile" class="btn btn-secondary" style="padding: 0.625rem 1rem; font-size: 0.875rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem;">
+                <path fill-rule="evenodd" d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z" clip-rule="evenodd" />
+            </svg>
+            <span th:text="#{profileEdit.backToProfile}">Back to Profile</span>
+        </a>
+    </div>
+
+    <!-- Success Message -->
+    <div th:if="${successMessage}" class="alert alert-success">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+        </svg>
+        <span th:text="${successMessage}"></span>
+    </div>
+
+    <!-- Error Message -->
+    <div th:if="${errorMessage}" class="alert alert-error" style="background-color: #fee; border-color: #fcc; color: #c33; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.25rem; height: 1.25rem; display: inline-block; vertical-align: middle; margin-right: 0.5rem;">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+        </svg>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="profile-edit-card">
+        <form th:action="@{/profile/update}" th:object="${profileRequest}" method="post" enctype="multipart/form-data">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+            <!-- Avatar Upload Section -->
+            <div class="edit-section">
+                <div class="edit-section-header">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 8a3 3 0 100-6 3 3 0 000 6zM3.465 14.493a1.23 1.23 0 00.41 1.412A9.957 9.957 0 0010 18c2.31 0 4.438-.784 6.131-2.1.43-.333.604-.903.408-1.41a7.002 7.002 0 00-13.074.003z" />
+                    </svg>
+                    <h3>Profile Picture</h3>
+                </div>
+                
+                <div class="avatar-upload-container">
+                    <div class="avatar-preview">
+                        <svg id="avatarPlaceholder" th:if="${user.avatar == null}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.75 20.1a8.25 8.25 0 0116.5 0 .9.9 0 01-.9.9H4.65a.9.9 0 01-.9-.9z" clip-rule="evenodd"/>
+                        </svg>
+                        <img id="avatarPreview" th:if="${user.avatar != null}" th:src="${user.avatar}" alt="Avatar" style="display: block;">
+                    </div>
+                    <div class="avatar-upload-info">
+                        <label for="avatarFile" class="btn btn-primary" style="cursor: pointer;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.25rem; height: 1.25rem;">
+                                <path d="M9.25 13.25a.75.75 0 001.5 0V4.636l2.955 3.129a.75.75 0 001.09-1.03l-4.25-4.5a.75.75 0 00-1.09 0l-4.25 4.5a.75.75 0 101.09 1.03L9.25 4.636v8.614z" />
+                                <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+                            </svg>
+                            Upload Avatar
+                        </label>
+                        <input type="file" id="avatarFile" name="avatarFile" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
+                        <p class="text-hint">JPG, PNG or GIF (Max 5MB)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personal Information -->
+            <div class="edit-section">
+                <div class="edit-section-header">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-5.5-2.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM10 12a5.99 5.99 0 00-4.793 2.39A6.483 6.483 0 0010 16.5a6.483 6.483 0 004.793-2.11A5.99 5.99 0 0010 12z" clip-rule="evenodd" />
+                    </svg>
+                    <h3 th:text="#{profile.viewPersonalInfo}">Personal Information</h3>
+                </div>
+
+                <!-- Email (Read-only) -->
+                <div class="form-group">
+                    <label class="form-label" th:text="#{profileEdit.email}">Email</label>
+                    <input type="email" class="form-input" th:value="${user.email}" readonly style="background-color: rgba(100, 116, 139, 0.2); cursor: not-allowed;">
+                    <p class="text-hint" th:text="#{profileEdit.emailCannotChange}">Email cannot be changed</p>
+                </div>
+
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label class="form-label" th:text="#{profileEdit.fullName}">Full Name *</label>
+                    <input type="text" 
+                           class="form-input" 
+                           th:field="*{fullName}" 
+                           th:classappend="${#fields.hasErrors('fullName')} ? 'error' : ''"
+                           required
+                           minlength="2"
+                           maxlength="100">
+                    <p class="text-hint error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+                </div>
+
+                <!-- Phone Number -->
+                <div class="form-group">
+                    <label class="form-label" th:text="#{profileEdit.phoneNumber}">Phone Number</label>
+                    <input type="tel" 
+                           class="form-input" 
+                           th:field="*{phoneNumber}"
+                           th:classappend="${#fields.hasErrors('phoneNumber')} ? 'error' : ''"
+                           pattern="[0-9]{10}"
+                           placeholder="0123456789"
+                           maxlength="10">
+                    <p class="text-hint" th:if="${!#fields.hasErrors('phoneNumber')}">Nhập 10 chữ số</p>
+                    <p class="text-hint error" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></p>
+                </div>
+
+                <!-- Gender -->
+                <div class="form-group">
+                    <label class="form-label" th:text="#{profileEdit.gender}">Gender</label>
+                    <select class="form-input" 
+                            th:field="*{gender}"
+                            th:classappend="${#fields.hasErrors('gender')} ? 'error' : ''">
+                        <option value="" th:text="#{profileEdit.selectGender}">-- Select gender --</option>
+                        <option value="Male" th:text="#{profileEdit.male}">Male</option>
+                        <option value="Female" th:text="#{profileEdit.female}">Female</option>
+                        <option value="Other" th:text="#{profileEdit.other}">Other</option>
+                    </select>
+                    <p class="text-hint error" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></p>
+                </div>
+
+                <!-- Japanese Level (For All Users) -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                            <path d="M10.75 10.818v2.614A3.13 3.13 0 0011.888 13c.482-.315.612-.648.612-.875 0-.227-.13-.56-.612-.875a3.13 3.13 0 00-1.138-.432zM8.33 8.62c.053.055.115.11.184.164.208.16.46.284.736.363V6.603a2.45 2.45 0 00-.35.13c-.14.065-.27.143-.386.233-.377.292-.514.627-.514.909 0 .184.058.39.202.592.037.051.08.102.128.152z" />
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-6a.75.75 0 01.75.75v.316a3.78 3.78 0 011.653.713c.426.33.744.74.925 1.2a.75.75 0 01-1.395.55 1.35 1.35 0 00-.447-.563 2.187 2.187 0 00-.736-.363V9.3c.698.093 1.383.32 1.959.696.787.514 1.29 1.27 1.29 2.13 0 .86-.504 1.616-1.29 2.13-.576.377-1.261.603-1.96.696v.299a.75.75 0 11-1.5 0v-.3c-.697-.092-1.382-.318-1.958-.695-.482-.315-.857-.717-1.078-1.188a.75.75 0 111.359-.636c.08.173.245.376.54.569.313.205.706.353 1.138.432v-2.748a3.782 3.782 0 01-1.653-.713C6.9 9.433 6.5 8.681 6.5 7.875c0-.805.4-1.558 1.097-2.096a3.78 3.78 0 011.653-.713V4.75A.75.75 0 0110 4z" clip-rule="evenodd" />
+                        </svg>
+                        <span th:text="#{profileEdit.japaneseLevel}">Trình độ tiếng Nhật</span>
+                    </label>
+                    <select class="form-input" 
+                            th:field="*{japaneseLevel}"
+                            th:classappend="${#fields.hasErrors('japaneseLevel')} ? 'error' : ''">
+                        <option value="" th:text="#{profileEdit.chooseLevel}">-- Choose level --</option>
+                        <option value="Newbie">Newbie (Người mới bắt đầu)</option>
+                        <option value="N5" th:text="#{profileEdit.n5}">N5 (Sơ cấp)</option>
+                        <option value="N4" th:text="#{profileEdit.n4}">N4</option>
+                        <option value="N3" th:text="#{profileEdit.n3}">N3 (Trung cấp)</option>
+                        <option value="N2" th:text="#{profileEdit.n2}">N2</option>
+                        <option value="N1" th:text="#{profileEdit.n1}">N1 (Cao cấp)</option>
+                    </select>
+                    <p class="text-hint" th:if="${!#fields.hasErrors('japaneseLevel')}">
+                        <span sec:authorize="hasRole('TEACHER')">Trình độ tiếng Nhật của bạn (giúp học viên hiểu rõ hơn)</span>
+                        <span sec:authorize="!hasRole('TEACHER')">Chọn trình độ hiện tại của bạn</span>
+                    </p>
+                    <p class="text-hint error" th:if="${#fields.hasErrors('japaneseLevel')}" th:errors="*{japaneseLevel}"></p>
+                </div>
+
+                <!-- Certificate (Only for Teachers) -->
+                <div class="form-group" sec:authorize="hasRole('TEACHER')">
+                    <label class="form-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                            <path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z" clip-rule="evenodd" />
+                        </svg>
+                        Chứng chỉ giảng dạy
+                    </label>
+                    
+                    <!-- Current certificate display -->
+                    <div th:if="${teacher != null && teacher.certificate != null}" style="margin-bottom: 1rem; padding: 1rem; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 0.5rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.25rem; height: 1.25rem; color: #4ade80;">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                            </svg>
+                            <span style="color: #4ade80; font-weight: 500;">Chứng chỉ hiện tại</span>
+                        </div>
+                        <a th:href="${teacher.certificate}" target="_blank" style="color: #60a5fa; text-decoration: underline; word-break: break-all;" th:text="${teacher.certificate}">certificate.pdf</a>
+                    </div>
+                    
+                    <!-- Upload new certificate -->
+                    <label for="certificateFile" class="btn btn-secondary" style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.25rem; height: 1.25rem;">
+                            <path d="M9.25 13.25a.75.75 0 001.5 0V4.636l2.955 3.129a.75.75 0 001.09-1.03l-4.25-4.5a.75.75 0 00-1.09 0l-4.25 4.5a.75.75 0 101.09 1.03L9.25 4.636v8.614z" />
+                            <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+                        </svg>
+                        <span th:if="${teacher == null || teacher.certificate == null}">Upload chứng chỉ</span>
+                        <span th:if="${teacher != null && teacher.certificate != null}">Thay đổi chứng chỉ</span>
+                    </label>
+                    <input type="file" id="certificateFile" name="certificateFile" accept=".pdf" style="display: none;" onchange="previewCertificate(event)">
+                    <p class="text-hint">File PDF, tối đa 10MB</p>
+                    <p id="certificateFileName" style="color: #1f2937 !important; font-weight: 500; display: none; margin-top: 0.5rem;"></p>
+                </div>
+                
+                <!-- Đăng ký làm giáo viên (For Non-Teachers) -->
+                <div class="form-group" sec:authorize="!hasRole('TEACHER')">
+                    <label class="form-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1rem; height: 1rem; display: inline-block; vertical-align: middle;">
+                            <path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z" clip-rule="evenodd" />
+                        </svg>
+                        <span th:text="#{profileEdit.teacher.application.title}">Đăng ký làm giáo viên</span>
+                    </label>
+                    
+                    <!-- Hiển thị trạng thái đơn -->
+                    <div th:if="${teacherApplication != null}" style="margin-bottom: 1rem; padding: 1rem; border-radius: 0.5rem;"
+                         th:classappend="${teacherApplication.status.name() == 'PENDING'} ? 'bg-yellow-50 border border-yellow-200' : 
+                                        (${teacherApplication.status.name() == 'APPROVED'} ? 'bg-green-50 border border-green-200' : 
+                                        'bg-red-50 border border-red-200')">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <span th:if="${teacherApplication.status.name() == 'PENDING'}" 
+                                  style="color: #d97706; font-weight: 500;"
+                                  th:text="#{profile.teacher.application.pending}">Đang chờ duyệt</span>
+                            <span th:if="${teacherApplication.status.name() == 'APPROVED'}" 
+                                  style="color: #059669; font-weight: 500;"
+                                  th:text="#{profile.teacher.application.approved}">Đã được duyệt</span>
+                            <span th:if="${teacherApplication.status.name() == 'REJECTED'}" 
+                                  style="color: #dc2626; font-weight: 500;"
+                                  th:text="#{profile.teacher.application.rejected}">Đã bị từ chối</span>
+                        </div>
+                        <p th:if="${teacherApplication.status.name() == 'REJECTED' && teacherApplication.rejectionReason != null}" 
+                           style="color: #991b1b; font-size: 0.875rem; margin-top: 0.5rem;">
+                            <strong th:text="#{profile.teacher.application.reason} + ':'">Lý do:</strong> <span th:text="${teacherApplication.rejectionReason}"></span>
+                        </p>
+                    </div>
+                    
+                    <!-- Upload certificate để nộp lại đơn - CHỈ HIỂN THỊ NẾU CHƯA ĐƯỢC APPROVE -->
+                    <div th:if="${teacherApplication == null || teacherApplication.status.name() != 'APPROVED'}">
+                        <label for="certificateFileTeacher" style="color: #e94f64; font-size: 14px; margin-bottom: 8px; display: block; font-weight: 500;">
+                            <i class='bx bxs-certification'></i> 
+                            <span th:if="${teacherApplication == null || teacherApplication.status.name() == 'REJECTED'}"
+                                  th:text="#{profileEdit.teacher.application.upload.certificate}">Nộp đơn đăng ký giáo viên</span>
+                            <span th:if="${teacherApplication != null && teacherApplication.status.name() == 'PENDING'}"
+                                  th:text="#{profileEdit.teacher.application.resubmit}">Nộp lại đơn (thay thế đơn hiện tại)</span>
+                            <span style="color: #e94f64;">*</span>
+                        </label>
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="certificateFileTeacher" name="certificateFile" accept=".pdf" class="file-input" onchange="previewCertificateTeacher(event)">
+                            <label for="certificateFileTeacher" class="file-input-label" id="fileInputLabelTeacher">
+                                <i class='bx bx-cloud-upload'></i>
+                                <span class="file-input-text" th:text="#{profileEdit.teacher.application.upload.certificate}">Chọn file PDF</span>
+                            </label>
+                            <div id="certificateTeacherFileName" class="file-name-display">
+                                <i class='bx bx-file'></i>
+                                <span class="file-name-text"></span>
+                                <button type="button" class="file-remove-btn" onclick="clearCertificateTeacherFile()" aria-label="Xóa file">
+                                    <i class='bx bx-x'></i>
+                                </button>
+                            </div>
+                        </div>
+                        <small class="file-upload-hint">
+                            <i class='bx bx-info-circle'></i> 
+                            <span th:text="#{profileEdit.teacher.application.certificate.hint}">File PDF, tối đa 10MB. Upload chứng chỉ giảng dạy để đăng ký làm giáo viên.</span>
+                        </small>
+                    </div>
+                    <!-- Thông báo nếu đã được approve -->
+                    <div th:if="${teacherApplication != null && teacherApplication.status.name() == 'APPROVED'}" 
+                         style="padding: 1rem; background: #d1fae5; border: 1px solid #86efac; border-radius: 0.5rem; color: #065f46;">
+                        <p style="margin: 0; font-weight: 500;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.25rem; height: 1.25rem; display: inline-block; vertical-align: middle; margin-right: 0.5rem;">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/>
+                            </svg>
+                            Bạn đã được duyệt làm giáo viên. Không thể nộp lại đơn đăng ký.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="width: 1.25rem; height: 1.25rem;">
+                        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                    </svg>
+                    <span th:text="#{profileEdit.updateProfile}">Save Changes</span>
+                </button>
+                <a href="/profile" class="btn btn-secondary" th:text="#{profileEdit.cancel}">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+</main>
+
+<!-- Footer -->
+<div th:replace="~{Home/footer :: footer}"></div>
+
+<script th:src="@{/js/nav.js}"></script>
+<script th:src="@{/js/profile-validation.js}"></script>
+<!-- i18n data for JavaScript -->
+<script id="i18n-profile-edit" type="application/json" th:inline="text">
+{
+    "profileEdit.avatar.error.size": [[#{profileEdit.avatar.error.size}]],
+    "profileEdit.avatar.error.type": [[#{profileEdit.avatar.error.type}]],
+    "profileEdit.avatar.error.dimensions": [[#{profileEdit.avatar.error.dimensions}]],
+    "profileEdit.certificate.error.size": [[#{profileEdit.certificate.error.size}]],
+    "profileEdit.certificate.error.type": [[#{profileEdit.certificate.error.type}]],
+    "profileEdit.certificate.selected": [[#{profileEdit.certificate.selected}]],
+    "profileEdit.teacher.application.certificate.error.size": [[#{profileEdit.teacher.application.certificate.error.size}]],
+    "profileEdit.teacher.application.certificate.error.type": [[#{profileEdit.teacher.application.certificate.error.type}]]
+}
+</script>
+<script th:src="@{/js/profile-edit.js}"></script>
+
+</body>
+</html>

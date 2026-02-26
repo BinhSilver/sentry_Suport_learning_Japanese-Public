@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{coursemgmt.title}">Quản lý khóa học - Sentry</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/indexstyle.css}">
+    <link rel="stylesheet" th:href="@{/css/admindashboard.css}">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/adminnav.css}" rel="stylesheet" />
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <style>
+        /* Toggle Switch Styles */
+        .switch {
+          position: relative;
+          display: inline-block;
+          width: 60px;
+          height: 34px;
+        }
+
+        .switch input {
+          opacity: 0;
+          width: 0;
+          height: 0;
+        }
+
+        .slider {
+          position: absolute;
+          cursor: pointer;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: #dc2626;
+          -webkit-transition: .4s;
+          transition: .4s;
+        }
+
+        .slider:before {
+          position: absolute;
+          content: "";
+          height: 26px;
+          width: 26px;
+          left: 4px;
+          bottom: 4px;
+          background-color: white;
+          -webkit-transition: .4s;
+          transition: .4s;
+        }
+
+        input:checked + .slider {
+          background-color: #16a34a;
+        }
+
+        input:focus + .slider {
+          box-shadow: 0 0 1px #16a34a;
+        }
+
+        input:checked + .slider:before {
+          -webkit-transform: translateX(26px);
+          -ms-transform: translateX(26px);
+          transform: translateX(26px);
+        }
+
+        .slider.round {
+          border-radius: 34px;
+        }
+
+        .slider.round:before {
+          border-radius: 50%;
+        }
+
+        /* Star icon for suggestions */
+        .star-icon {
+            color: #fbbf24;
+            font-size: 1.2em;
+        }
+
+        /* --- Modern Modal Styles --- */
+        :root {
+            --danger-color: #dc2626;
+            --danger-bg: #fee2e2;
+            --danger-hover: #b91c1c;
+            --gray-text: #4b5563;
+            --heading-text: #111827;
+            --overlay-bg: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--overlay-bg);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Modal Box */
+        .modal-box {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            text-align: center;
+            transform: scale(0.95) translateY(10px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Modal Icon */
+        .modal-icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--danger-bg);
+            color: var(--danger-color);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Modal Typography */
+        .modal-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--heading-text);
+            margin: 0 0 8px 0;
+        }
+
+        .modal-desc {
+            font-size: 0.875rem;
+            color: var(--gray-text);
+            margin: 0 0 24px 0;
+            line-height: 1.5;
+        }
+
+        /* Modal Actions */
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: none;
+        }
+
+        .btn-cancel {
+            background-color: white;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+
+        .btn-cancel:hover { background-color: #f3f4f6; }
+
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-delete:hover { background-color: var(--danger-hover); }
+
+        /* Custom status badge classes */
+        .status-visible {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-hidden {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+
+        .status-suggested {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-normal {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* Table layout fixes */
+        .course-table {
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        .course-table th:nth-child(1),
+        .course-table td:nth-child(1) {
+            width: 80px; /* Image column */
+        }
+
+        .course-table th:nth-child(2),
+        .course-table td:nth-child(2) {
+            width: 200px; /* Title column */
+        }
+
+        .course-table th:nth-child(3),
+        .course-table td:nth-child(3) {
+            width: 250px; /* Description column */
+        }
+
+        .course-table th:nth-child(4),
+        .course-table td:nth-child(4) {
+            width: 120px; /* Created By column */
+        }
+
+        .course-table th:nth-child(5),
+        .course-table td:nth-child(5) {
+            width: 100px; /* Visibility column */
+        }
+
+        .course-table th:nth-child(6),
+        .course-table td:nth-child(6) {
+            width: 120px; /* Suggestion column */
+        }
+
+        .course-table th:nth-child(7),
+        .course-table td:nth-child(7) {
+            width: 250px; /* Actions column */
+        }
+
+        /* Table container with overflow */
+        .table-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        /* Ensure table header stays aligned */
+        .course-table thead th {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            z-index: 10;
+        }
+
+        .course-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-900">
+    <!-- Include admin navigation -->
+    <div th:replace="Admin/navofadmin.html :: nav"></div>
+
+    <!-- Hidden CSRF token for AJAX requests -->
+    <input type="hidden" name="_csrf" th:value="${_csrf.token}" id="csrf-token" />
+
+    <!-- Hidden i18n values for JavaScript text replacement -->
+    <div id="i18n-course-status" style="display: none;">
+        <span id="i18n-visible" th:text="#{coursemgmt.visible}">Visible</span>
+        <span id="i18n-hidden" th:text="#{coursemgmt.hidden}">Hidden</span>
+        <span id="i18n-suggested" th:text="#{coursemgmt.suggested}">Suggested</span>
+        <span id="i18n-normal" th:text="#{coursemgmt.normal}">Normal</span>
+        <!-- Admin confirmations -->
+        <span id="i18n-confirm-course-hide" th:text="#{admin.confirm.course.hide}">Are you sure you want to hide this course?</span>
+        <span id="i18n-confirm-course-show" th:text="#{admin.confirm.course.show}">Are you sure you want to show this course?</span>
+        <span id="i18n-confirm-course-suggest" th:text="#{admin.confirm.course.suggest}">Are you sure you want to suggest this course?</span>
+        <span id="i18n-confirm-course-unsuggest" th:text="#{admin.confirm.course.unsuggest}">Are you sure you want to remove suggestion from this course?</span>
+        <!-- Modal labels -->
+        <span id="i18n-modal-title" th:text="#{admin.modal.confirmTitle}">Confirm Action</span>
+        <span id="i18n-modal-cancel" th:text="#{admin.modal.cancel}">Cancel</span>
+        <span id="i18n-modal-confirm" th:text="#{admin.modal.confirm}">Confirm</span>
+    </div>
+
+    <div class="container-fluid mx-auto px-6 py-6 max-w-screen-2xl">
+
+        <!-- Success/Error Messages -->
+        <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${message}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filter Form -->
+        <div class="bg-black/30 backdrop-blur-sm p-6 rounded-xl shadow-xl mb-6 flex justify-between items-center">
+            <form th:action="@{/Admin/courseManagement}" method="get" class="flex flex-wrap gap-4">
+                <div>
+                    <input type="text" name="search" th:value="${searchTerm}"
+                           th:placeholder="#{coursemgmt.search.placeholder}"
+                           class="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                </div>
+                <div>
+                    <select name="visibility" class="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option value="All Visibility" th:selected="${selectedVisibility == 'All Visibility'}" th:text="#{coursemgmt.all.visibility}">Tất cả hiển thị</option>
+                        <option value="Visible" th:selected="${selectedVisibility == 'Visible'}" th:text="#{coursemgmt.visible}">Hiển thị</option>
+                        <option value="Hidden" th:selected="${selectedVisibility == 'Hidden'}" th:text="#{coursemgmt.hidden}">Ẩn</option>
+                    </select>
+                </div>
+                <div>
+                    <select name="suggestion" class="bg-black/40 border border-white/10 rounded-lg px-4 py-2 text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        <option value="All Suggestions" th:selected="${selectedSuggestion == 'All Suggestions'}" th:text="#{coursemgmt.all.suggestions}">Tất cả đề xuất</option>
+                        <option value="Suggested" th:selected="${selectedSuggestion == 'Suggested'}" th:text="#{coursemgmt.suggested}">Được đề xuất</option>
+                        <option value="Normal" th:selected="${selectedSuggestion == 'Normal'}" th:text="#{coursemgmt.normal}">Bình thường</option>
+                    </select>
+                </div>
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition-all duration-200 font-medium" th:text="#{coursemgmt.filter}">Lọc</button>
+                <a th:href="@{/Admin/courseManagement}" class="bg-white/10 hover:bg-white/20 text-slate-300 px-4 py-2 rounded-lg transition-all duration-200 font-medium inline-block no-underline" th:text="#{coursemgmt.clear.filters}">Xóa bộ lọc</a>
+            </form>
+        </div>
+
+        <!-- Course List -->
+        <div class="bg-black/30 backdrop-blur-sm border border-white/10 p-6 rounded-xl shadow-xl overflow-hidden">
+            <div th:if="${!hasCourses}" class="text-slate-400 mb-4 text-center py-8" th:text="#{coursemgmt.no.courses}">
+                Không tìm thấy khóa học nào phù hợp với bộ lọc.
+            </div>
+
+            <div th:if="${hasCourses}">
+                <div class="table-container">
+                    <table class="course-table text-left">
+                    <thead>
+                        <tr class="bg-white/5 border-b border-white/10">
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{coursemgmt.image}">Ảnh</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{coursemgmt.title}">Tiêu đề</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{coursemgmt.description}">Mô tả</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{coursemgmt.created.by}">Người tạo</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{coursemgmt.visibility}">Hiển thị</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{coursemgmt.suggestion}">Đề xuất</th>
+                            <th class="p-3 text-left text-slate-300 font-semibold" th:text="#{coursemgmt.actions}">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="course : ${courses}" class="border-b border-white/5 hover:bg-white/5 transition-colors" th:id="'course-row-' + ${course.courseID}">
+                            <td class="p-3">
+                                <img th:src="${course.imageUrlOrDefault}"
+                                     alt="Course Image"
+                                     class="rounded-lg h-16 w-16 object-cover"
+                                     th:onerror="'this.src=\'/images/course.png\'; this.onerror=null;'">
+                            </td>
+                            <td class="p-3 text-slate-300 max-w-xs">
+                                <div class="font-medium truncate" th:title="${course.title}" th:text="${course.title}"></div>
+                            </td>
+                            <td class="p-3 text-slate-300 max-w-sm">
+                                <div class="truncate" th:title="${course.description}" th:text="${course.shortDescription}"></div>
+                            </td>
+                            <td class="p-3 text-slate-300" th:text="${course.createdByName ?: 'N/A'}"></td>
+                            <td class="p-3">
+                                <span th:id="'course-' + ${course.courseID} + '-visibility-badge'"
+                                      class="px-3 py-1 rounded-lg text-xs font-medium"
+                                      th:classappend="${course.statusColorClass}"
+                                      th:text="${course.statusName}"></span>
+                            </td>
+                            <td class="p-3">
+                                <span th:id="'course-' + ${course.courseID} + '-suggestion-badge'"
+                                      class="px-3 py-1 rounded-lg text-xs font-medium flex items-center gap-1"
+                                      th:classappend="${course.suggestedColorClass}">
+                                    <span th:if="${course.isSuggested}" class="star-icon">⭐</span>
+                                    <span th:text="${course.suggestedName}"></span>
+                                </span>
+                            </td>
+                            <td class="p-3">
+                                <div class="flex flex-col gap-2">
+                                    <!-- Toggle Visibility Switch -->
+                                    <div class="flex items-center gap-2">
+                                        <label class="switch">
+                                            <input type="checkbox"
+                                                   th:checked="${!course.isHidden}"
+                                                   th:data-course-id="${course.courseID}"
+                                                   class="visibility-toggle">
+                                            <span class="slider round"></span>
+                                        </label>
+                                        <span th:id="'course-' + ${course.courseID} + '-visibility-status'"
+                                              class="text-xs font-medium"
+                                              th:classappend="${!course.isHidden} ? 'text-green-500' : 'text-red-500'">
+                                            Visibility
+                                        </span>
+                                    </div>
+
+                                    <!-- Toggle Suggestion Switch -->
+                                    <div class="flex items-center gap-2">
+                                        <label class="switch">
+                                            <input type="checkbox"
+                                                   th:checked="${course.isSuggested}"
+                                                   th:data-course-id="${course.courseID}"
+                                                   class="suggestion-toggle">
+                                            <span class="slider round"></span>
+                                        </label>
+                                        <span th:id="'course-' + ${course.courseID} + '-suggestion-status'"
+                                              class="text-xs font-medium"
+                                              th:classappend="${course.isSuggested} ? 'text-green-500' : 'text-red-500'">
+                                            Suggestion
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="mt-6 flex justify-center" th:if="${totalPages > 1}">
+                    <nav aria-label="Page navigation">
+                        <ul class="flex list-none gap-1">
+                            <li th:if="${currentPage > 0}">
+                                <a th:href="@{/Admin/courseManagement(page=0, visibility=${selectedVisibility}, suggestion=${selectedSuggestion}, search=${searchTerm})}"
+                                   class="px-3 py-2 bg-white/10 text-slate-300 rounded-lg hover:bg-white/20 transition-colors">«</a>
+                            </li>
+
+                            <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                                <a th:if="${i != currentPage}"
+                                   th:href="@{/Admin/courseManagement(page=${i}, visibility=${selectedVisibility}, suggestion=${selectedSuggestion}, search=${searchTerm})}"
+                                   class="px-3 py-2 bg-white/10 text-slate-300 rounded-lg hover:bg-white/20 transition-colors"
+                                   th:text="${i + 1}"></a>
+                                <span th:if="${i == currentPage}"
+                                      class="px-3 py-2 bg-indigo-600 text-white rounded-lg font-medium"
+                                      th:text="${i + 1}"></span>
+                            </li>
+
+                            <li th:if="${currentPage < totalPages - 1}">
+                                <a th:href="@{/Admin/courseManagement(page=${totalPages - 1}, visibility=${selectedVisibility}, suggestion=${selectedSuggestion}, search=${searchTerm})}"
+                                   class="px-3 py-2 bg-white/10 text-slate-300 rounded-lg hover:bg-white/20 transition-colors">»</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmationModal">
+        <div class="modal-box">
+            <div class="modal-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+            </div>
+            <h3 class="modal-title" id="confirmationModalLabel" th:text="#{admin.modal.confirmTitle}">Confirm Action</h3>
+            <p class="modal-desc" id="confirmationMessage">
+                Are you sure you want to perform this action?
+            </p>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" id="cancelBtn" th:text="#{admin.modal.cancel}">Cancel</button>
+                <button class="btn btn-delete" id="confirmBtn" th:text="#{admin.modal.confirm}">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- AJAX Toggle Scripts -->
+    <script>
+        // Custom confirmation modal function
+        function showConfirmationModal(message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirmationModal');
+                const messageElement = document.getElementById('confirmationMessage');
+                const confirmBtn = document.getElementById('confirmBtn');
+                const cancelBtn = document.getElementById('cancelBtn');
+
+                messageElement.textContent = message;
+
+                const handleConfirm = () => {
+                    closeModal();
+                    resolve(true);
+                };
+
+                const handleCancel = () => {
+                    closeModal();
+                    resolve(false);
+                };
+
+                const closeModal = () => {
+                    modal.classList.remove('active');
+                    confirmBtn.removeEventListener('click', handleConfirm);
+                    cancelBtn.removeEventListener('click', handleCancel);
+                    modal.removeEventListener('click', handleCancel);
+                };
+
+                confirmBtn.addEventListener('click', handleConfirm);
+                cancelBtn.addEventListener('click', handleCancel);
+                modal.addEventListener('click', handleCancel);
+
+                modal.classList.add('active');
+
+                // ESC key support
+                const handleEscape = (event) => {
+                    if (event.key === 'Escape') {
+                        closeModal();
+                        resolve(false);
+                        document.removeEventListener('keydown', handleEscape);
+                    }
+                };
+                document.addEventListener('keydown', handleEscape);
+            });
+        }
+
+        // Replace hardcoded Vietnamese text with i18n values on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const translations = {
+                'Hiển thị': document.getElementById('i18n-visible').textContent,
+                'Ẩn': document.getElementById('i18n-hidden').textContent,
+                'Được đề xuất': document.getElementById('i18n-suggested').textContent,
+                'Bình thường': document.getElementById('i18n-normal').textContent
+            };
+
+            // Replace text in table cells - target the suggestion badges specifically
+            document.querySelectorAll('span[id$="-suggestion-badge"]').forEach(badge => {
+                const originalText = badge.textContent.trim();
+                // Remove star emoji if present for comparison
+                const textWithoutStar = originalText.replace('⭐', '').trim();
+                if (translations[textWithoutStar]) {
+                    // Clear existing content and rebuild
+                    badge.innerHTML = '';
+                    if (originalText.includes('⭐')) {
+                        // Add star back if it was there
+                        const star = document.createElement('span');
+                        star.className = 'star-icon';
+                        star.textContent = '⭐';
+                        badge.appendChild(star);
+                    }
+                    // Add text
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = translations[textWithoutStar];
+                    badge.appendChild(textSpan);
+                }
+            });
+
+            // Also handle visibility badges
+            document.querySelectorAll('span[id$="-visibility-badge"]').forEach(badge => {
+                const originalText = badge.textContent.trim();
+                if (translations[originalText]) {
+                    badge.textContent = translations[originalText];
+                }
+            });
+
+            console.log('🚀 SETTING UP COURSE TOGGLE EVENT LISTENERS');
+
+            // Visibility toggles
+            const visibilityToggles = document.querySelectorAll('.visibility-toggle');
+            console.log('👁️ Found visibility toggles:', visibilityToggles.length);
+            visibilityToggles.forEach(function(checkbox, index) {
+                console.log(`🔗 Adding visibility listener ${index + 1}:`, {
+                    courseId: checkbox.getAttribute('data-course-id'),
+                    checked: checkbox.checked
+                });
+                checkbox.addEventListener('change', function() {
+                    console.log('🎯 VISIBILITY TOGGLE CLICKED for course:', this.getAttribute('data-course-id'));
+                    const courseId = this.getAttribute('data-course-id');
+                    toggleCourseVisibility(this, courseId);
+                });
+            });
+
+            // Suggestion toggles
+            const suggestionToggles = document.querySelectorAll('.suggestion-toggle');
+            console.log('⭐ Found suggestion toggles:', suggestionToggles.length);
+            suggestionToggles.forEach(function(checkbox, index) {
+                console.log(`🔗 Adding suggestion listener ${index + 1}:`, {
+                    courseId: checkbox.getAttribute('data-course-id'),
+                    checked: checkbox.checked
+                });
+                checkbox.addEventListener('change', function() {
+                    console.log('🎯 SUGGESTION TOGGLE CLICKED for course:', this.getAttribute('data-course-id'));
+                    const courseId = this.getAttribute('data-course-id');
+                    toggleCourseSuggestion(this, courseId);
+                });
+            });
+
+            console.log('✅ ALL COURSE TOGGLE EVENT LISTENERS SET UP');
+        });
+
+        async function toggleCourseVisibility(checkbox, courseId) {
+            // Lấy trạng thái hiện tại của checkbox (true = checked = visible, false = unchecked = hidden)
+            const currentStatus = checkbox.checked;
+
+            // Determine action and confirmation message
+            const confirmMessage = currentStatus
+                ? document.getElementById('i18n-confirm-course-hide').textContent
+                : document.getElementById('i18n-confirm-course-show').textContent;
+
+            // Show confirmation dialog
+            const confirmed = await showConfirmationModal(confirmMessage);
+            if (!confirmed) {
+                // Revert checkbox state if user cancels
+                checkbox.checked = !currentStatus;
+                return;
+            }
+
+            console.log('🔄 COURSE VISIBILITY TOGGLE STARTED:', {
+                courseId,
+                currentStatus,
+                checkboxChecked: checkbox.checked,
+                dataCourseId: checkbox.getAttribute('data-course-id')
+            });
+
+            checkbox.disabled = true;
+
+            const csrfToken = document.getElementById('csrf-token')?.value;
+
+            const params = new URLSearchParams();
+            params.append('_csrf', csrfToken);
+            params.append('courseId', courseId);
+            params.append('action', 'toggle_visibility');
+            params.append('search', '');
+            params.append('visibility', 'All Visibility');
+            params.append('suggestion', 'All Suggestions');
+            params.append('page', '0');
+
+            console.log('📤 COURSE VISIBILITY REQUEST:', {
+                url: '/Admin/courseManagement',
+                action: 'toggle_visibility',
+                courseId,
+                currentStatus
+            });
+
+            fetch('/Admin/courseManagement', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: params.toString()
+            })
+            .then(response => {
+                console.log('📡 COURSE VISIBILITY RESPONSE:', {
+                    ok: response.ok,
+                    status: response.status,
+                    statusText: response.statusText
+                });
+
+                if (response.ok) {
+                    // Nếu hiện tại checked (visible), sau khi toggle sẽ thành unchecked (hidden) = false
+                    // Nếu hiện tại unchecked (hidden), sau khi toggle sẽ thành checked (visible) = true
+                    const newStatus = !currentStatus;
+                    console.log('✅ COURSE VISIBILITY SUCCESS:', {
+                        courseId,
+                        currentStatus,
+                        newStatus,
+                        newStatusText: newStatus ? 'VISIBLE' : 'HIDDEN'
+                    });
+
+                    updateCourseVisibilityUI(courseId, newStatus);
+                    showToast('Cập nhật trạng thái hiển thị khóa học thành công!', 'success');
+                } else {
+                    throw new Error('Failed to update course visibility');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Revert checkbox về trạng thái ban đầu nếu có lỗi
+                checkbox.checked = currentStatus;
+                showToast('Không thể cập nhật trạng thái hiển thị. Vui lòng thử lại.', 'error');
+            })
+            .finally(() => {
+                checkbox.disabled = false;
+            });
+        }
+
+        async function toggleCourseSuggestion(checkbox, courseId) {
+            // Lấy trạng thái hiện tại của checkbox (true = checked = suggested, false = unchecked = not suggested)
+            const currentStatus = checkbox.checked;
+
+            // Determine action and confirmation message
+            const confirmMessage = currentStatus
+                ? document.getElementById('i18n-confirm-course-suggest').textContent
+                : document.getElementById('i18n-confirm-course-unsuggest').textContent;
+
+            // Show confirmation dialog
+            const confirmed = await showConfirmationModal(confirmMessage);
+            if (!confirmed) {
+                // Revert checkbox state if user cancels
+                checkbox.checked = !currentStatus;
+                return;
+            }
+
+            console.log('🔄 COURSE SUGGESTION TOGGLE STARTED:', {
+                courseId,
+                currentStatus,
+                checkboxChecked: checkbox.checked,
+                dataCourseId: checkbox.getAttribute('data-course-id')
+            });
+
+            checkbox.disabled = true;
+
+            const csrfToken = document.getElementById('csrf-token')?.value;
+
+            const params = new URLSearchParams();
+            params.append('_csrf', csrfToken);
+            params.append('courseId', courseId);
+            params.append('action', 'toggle_suggestion');
+            params.append('search', '');
+            params.append('visibility', 'All Visibility');
+            params.append('suggestion', 'All Suggestions');
+            params.append('page', '0');
+
+            console.log('📤 COURSE SUGGESTION REQUEST:', {
+                url: '/Admin/courseManagement',
+                action: 'toggle_suggestion',
+                courseId,
+                currentStatus
+            });
+
+            fetch('/Admin/courseManagement', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: params.toString()
+            })
+            .then(response => {
+                console.log('📡 COURSE SUGGESTION RESPONSE:', {
+                    ok: response.ok,
+                    status: response.status,
+                    statusText: response.statusText
+                });
+
+                if (response.ok) {
+                    // Nếu hiện tại checked (suggested), sau khi toggle sẽ thành unchecked (not suggested) = false
+                    // Nếu hiện tại unchecked (not suggested), sau khi toggle sẽ thành checked (suggested) = true
+                    const newStatus = !currentStatus;
+                    console.log('✅ COURSE SUGGESTION SUCCESS:', {
+                        courseId,
+                        currentStatus,
+                        newStatus,
+                        newStatusText: newStatus ? 'SUGGESTED' : 'NORMAL'
+                    });
+
+                    updateCourseSuggestionUI(courseId, newStatus);
+                    showToast('Cập nhật trạng thái đề xuất khóa học thành công!', 'success');
+                } else {
+                    throw new Error('Failed to update course suggestion');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Revert checkbox về trạng thái ban đầu nếu có lỗi
+                checkbox.checked = currentStatus;
+                showToast('Không thể cập nhật trạng thái đề xuất. Vui lòng thử lại.', 'error');
+            })
+            .finally(() => {
+                checkbox.disabled = false;
+            });
+        }
+
+        function updateCourseVisibilityUI(courseId, newStatus) {
+            console.log('🎨 UPDATING COURSE VISIBILITY UI:', {
+                courseId,
+                newStatus,
+                badgeId: 'course-' + courseId + '-visibility-badge',
+                statusId: 'course-' + courseId + '-visibility-status'
+            });
+
+            const visibilityBadge = document.getElementById('course-' + courseId + '-visibility-badge');
+            console.log('🏷️ Visibility badge element:', visibilityBadge);
+            if (visibilityBadge) {
+                visibilityBadge.classList.remove('status-visible', 'status-hidden');
+
+                if (newStatus) {
+                    // newStatus = true means course is NOT hidden (visible)
+                    visibilityBadge.classList.add('status-visible');
+                    visibilityBadge.textContent = document.getElementById('i18n-visible').textContent;
+                } else {
+                    // newStatus = false means course is hidden
+                    visibilityBadge.classList.add('status-hidden');
+                    visibilityBadge.textContent = document.getElementById('i18n-hidden').textContent;
+                }
+            }
+
+            const statusText = document.getElementById('course-' + courseId + '-visibility-status');
+            console.log('📝 Visibility status text element:', statusText);
+            if (statusText) {
+                const oldStatusText = statusText.textContent;
+                const oldStatusClasses = statusText.className;
+
+                // Remove existing color classes
+                statusText.classList.remove('text-green-500', 'text-red-500');
+                // Add appropriate color based on newStatus (true = visible = green, false = hidden = red)
+                if (newStatus) {
+                    statusText.classList.add('text-green-500');
+                } else {
+                    statusText.classList.add('text-red-500');
+                }
+                statusText.textContent = 'Visibility';
+
+                console.log('✅ Visibility status updated:', {
+                    from: { text: oldStatusText, classes: oldStatusClasses },
+                    to: { text: statusText.textContent, classes: statusText.className }
+                });
+            } else {
+                console.error('❌ Visibility status text element not found!');
+            }
+
+            console.log('🎉 COURSE VISIBILITY UI UPDATE COMPLETE for course', courseId);
+        }
+
+        function updateCourseSuggestionUI(courseId, newStatus) {
+            console.log('🎨 UPDATING COURSE SUGGESTION UI:', {
+                courseId,
+                newStatus,
+                badgeId: 'course-' + courseId + '-suggestion-badge',
+                statusId: 'course-' + courseId + '-suggestion-status'
+            });
+
+            const suggestionBadge = document.getElementById('course-' + courseId + '-suggestion-badge');
+            console.log('🏷️ Suggestion badge element:', suggestionBadge);
+            if (suggestionBadge) {
+                suggestionBadge.classList.remove('status-suggested', 'status-normal');
+
+                // Clear existing content and rebuild based on new status
+                suggestionBadge.innerHTML = '';
+
+                if (newStatus) {
+                    // newStatus = true means course is suggested
+                    suggestionBadge.classList.add('status-suggested');
+
+                    // Add star
+                    const star = document.createElement('span');
+                    star.className = 'star-icon';
+                    star.textContent = '⭐';
+                    suggestionBadge.appendChild(star);
+
+                    // Add text
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = document.getElementById('i18n-suggested').textContent;
+                    suggestionBadge.appendChild(textSpan);
+                } else {
+                    // newStatus = false means course is normal (not suggested)
+                    suggestionBadge.classList.add('status-normal');
+
+                    // Add text only
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = document.getElementById('i18n-normal').textContent;
+                    suggestionBadge.appendChild(textSpan);
+                }
+            }
+
+            const statusText = document.getElementById('course-' + courseId + '-suggestion-status');
+            console.log('📝 Suggestion status text element:', statusText);
+            if (statusText) {
+                const oldStatusText = statusText.textContent;
+                const oldStatusClasses = statusText.className;
+
+                // Remove existing color classes
+                statusText.classList.remove('text-green-500', 'text-red-500');
+                // Add appropriate color based on newStatus (true = suggested = green, false = not suggested = red)
+                if (newStatus) {
+                    statusText.classList.add('text-green-500');
+                } else {
+                    statusText.classList.add('text-red-500');
+                }
+                statusText.textContent = 'Suggestion';
+
+                console.log('✅ Suggestion status updated:', {
+                    from: { text: oldStatusText, classes: oldStatusClasses },
+                    to: { text: statusText.textContent, classes: statusText.className }
+                });
+            } else {
+                console.error('❌ Suggestion status text element not found!');
+            }
+
+            console.log('🎉 COURSE SUGGESTION UI UPDATE COMPLETE for course', courseId);
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 px-4 py-2 rounded-lg shadow-lg z-50 text-white font-medium transition-all duration-300 ' +
+                (type === 'success' ? 'bg-green-500' : 'bg-red-500');
+            toast.textContent = message;
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+            }, 100);
+
+            setTimeout(() => {
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>

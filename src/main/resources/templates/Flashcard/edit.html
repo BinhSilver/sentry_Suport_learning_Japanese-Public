@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="#{flashcard.edit.pageTitle}">Chỉnh sửa Flashcard - Sentry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <link th:href="@{/css/flashcard.css}" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <main>
+    <div class="flashcard-form-container">
+      <h1 class="text-2xl font-bold mb-6" th:text="#{flashcard.edit.title}">Chỉnh sửa Flashcard</h1>
+      
+      <form id="flashcardForm" class="flashcard-form">
+        <input type="hidden" id="flashcardId" th:value="${flashcardId}" />
+        
+        <div class="form-group">
+          <label for="title" th:text="#{flashcard.edit.titleLabel}">Tiêu đề *</label>
+          <input type="text" id="title" name="title" required maxlength="100" 
+                 class="form-input" th:value="${flashcardRequest.title}" 
+                 th:placeholder="#{flashcard.edit.titlePlaceholder}" />
+        </div>
+
+        <div class="form-group">
+          <label for="description" th:text="#{flashcard.edit.descriptionLabel}">Mô tả</label>
+          <textarea id="description" name="description" maxlength="500" 
+                    class="form-textarea" rows="3" 
+                    th:text="${flashcardRequest.description}"
+                    th:placeholder="#{flashcard.edit.descriptionPlaceholder}"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="isPublic" name="isPublic" 
+                   th:checked="${flashcardRequest.isPublic}" />
+            <span th:text="#{flashcard.edit.publicLabel}">Công khai (mọi người có thể xem)</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="coverImageFile" th:text="#{flashcard.edit.coverImageLabel}">Ảnh bìa</label>
+          <input type="file" id="coverImageFile" name="coverImageFile" 
+                 accept="image/*" class="form-input" />
+          <small class="text-slate-400" th:text="#{flashcard.edit.orUrl}">Hoặc nhập URL:</small>
+          <input type="url" id="coverImage" name="coverImage" 
+                 class="form-input mt-2" th:value="${flashcardRequest.coverImage}"
+                 th:placeholder="#{flashcard.edit.urlPlaceholder}" />
+        </div>
+
+        <div class="form-group">
+          <label th:text="#{flashcard.edit.cardsLabel}">Thẻ Flashcard</label>
+          <div id="itemsContainer" class="items-container">
+            <!-- Items will be populated from existing data -->
+          </div>
+          <button type="button" id="addItemBtn" class="btn btn-secondary" th:text="#{flashcard.edit.addCard}">+ Thêm thẻ</button>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" th:text="#{flashcard.edit.updateBtn}">Cập nhật Flashcard</button>
+          <a th:href="@{'/flashcards/' + ${flashcardId}}" class="btn btn-secondary" th:text="#{flashcard.create.cancel}">Hủy</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <script th:src="@{/js/nav.js}"></script>
+  <script th:src="@{/js/flashcard.js}"></script>
+  <script th:inline="javascript">
+    const existingItems = /*[[${flashcardRequest.items}]]*/ [];
+    const isEditMode = true;
+  </script>
+</body>
+</html>
+

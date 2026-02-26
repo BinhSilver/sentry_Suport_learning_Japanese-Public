@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="#{dictionary.pageTitle}">Dictionary Search - Sentry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <link th:href="@{/css/dictionary-search.css}" rel="stylesheet" />
+  <link th:href="@{/css/premium-popup.css}" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <main class="dictionary-container">
+    <h1 class="text-3xl font-bold mb-6" th:text="#{dictionary.title}">Dictionary Search</h1>
+    
+    <div class="search-box">
+      <div class="search-input-wrapper">
+        <input 
+          type="text" 
+          id="searchInput" 
+          class="search-input" 
+          th:placeholder="#{dictionary.search.placeholder}"
+          autocomplete="off"
+        />
+        <button id="drawKanjiBtn" class="draw-kanji-btn" th:title="#{dictionary.kanji.draw.title}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </button>
+        <button id="searchBtn" class="search-btn" th:text="#{dictionary.search.button}">Search</button>
+      </div>
+      <div class="jlpt-filter">
+        <label style="color: #94a3b8;" th:text="#{dictionary.filter.jlpt}">Filter by JLPT:</label>
+        <select id="jlptFilter" class="jlpt-select">
+          <option value="" th:text="#{dictionary.filter.all}">All</option>
+          <option value="n5">N5</option>
+          <option value="n4">N4</option>
+          <option value="n3">N3</option>
+          <option value="n2">N2</option>
+          <option value="n1">N1</option>
+        </select>
+      </div>
+      <div id="searchTypeBadge" class="search-type-badge" style="display: none;"></div>
+    </div>
+
+    <!-- Premium Upgrade Popup -->
+    <div id="premiumUpgradePopup" class="popup-overlay" style="display: none;">
+      <div class="popup-box">
+        <h3 class="popup-title" th:text="#{dictionary.premium.popup.title}">Upgrade to Premium</h3>
+        <p class="popup-message" th:text="#{dictionary.premium.popup.message}">Kanji Drawing feature is only available for Premium members. Please upgrade to use this feature.</p>
+        <div class="popup-actions">
+          <button id="confirmUpgradeBtn" class="btn btn-primary" th:text="#{dictionary.premium.popup.upgradeButton}">Upgrade</button>
+          <button id="cancelUpgradeBtn" class="btn btn-secondary" th:text="#{dictionary.premium.popup.cancelButton}">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kanji Drawing Modal -->
+    <div id="kanjiDrawModal" class="kanji-draw-modal" style="display: none;">
+      <div class="kanji-draw-content">
+        <div class="kanji-draw-header">
+          <h3 th:text="#{dictionary.kanji.draw.title}">Draw Kanji to Search</h3>
+          <button id="closeDrawModal" class="close-modal-btn">&times;</button>
+        </div>
+        <div class="kanji-draw-body">
+          <div class="kanji-draw-left">
+            <canvas id="kanjiCanvas" width="300" height="300"></canvas>
+            <div class="drawing-info">
+              <p id="strokeCount" th:text="#{dictionary.kanji.draw.strokeCount(0)}">Strokes drawn: 0</p>
+            </div>
+            <div class="drawing-controls">
+              <button id="undoBtn" class="btn btn-secondary" th:text="#{dictionary.kanji.draw.undo}">Undo</button>
+              <button id="clearBtn" class="btn btn-danger" th:text="#{dictionary.kanji.draw.clear}">Clear</button>
+              <button id="recognizeBtn" class="btn btn-primary" th:text="#{dictionary.kanji.draw.recognize}">Find Kanji</button>
+            </div>
+            <div id="statusMessage" class="status-message"></div>
+          </div>
+          <div class="kanji-draw-right">
+            <h4 th:text="#{dictionary.kanji.draw.suggestions}">Kanji Suggestions</h4>
+            <div id="suggestionsContainer" class="suggestions-container">
+              <p class="placeholder-text" th:text="#{dictionary.kanji.draw.placeholder}">Draw a character then click "Find Kanji"</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultsContainer" class="results-container">
+      <div class="no-results">
+        <p th:text="#{dictionary.results.empty}">Enter keyword to start searching</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <script th:src="@{/js/nav.js}"></script>
+  <script th:src="@{/js/premium-popup.js}"></script>
+  
+  <!-- Pass premium status and i18n messages to JavaScript -->
+  <script th:inline="javascript">
+    /*<![CDATA[*/
+    // Premium status from server
+    window.isPremium = /*[[${isPremium}]]*/ false;
+    window.showUpgrade = /*[[${showUpgrade}]]*/ true;
+    
+    window.i18n = {
+      searchType: /*[[#{dictionary.search.type}]]*/ 'Search Type:',
+      searchTypeKanji: /*[[#{dictionary.search.type.kanji}]]*/ 'Kanji',
+      searchTypeHiragana: /*[[#{dictionary.search.type.hiragana}]]*/ 'Hiragana',
+      searchTypeKatakana: /*[[#{dictionary.search.type.katakana}]]*/ 'Katakana',
+      searchTypeRomaji: /*[[#{dictionary.search.type.romaji}]]*/ 'Romaji',
+      searchTypeMixed: /*[[#{dictionary.search.type.mixed}]]*/ 'Mixed',
+      resultsEmpty: /*[[#{dictionary.results.empty}]]*/ 'Enter keyword to start searching',
+      resultsLoading: /*[[#{dictionary.results.loading}]]*/ 'Searching...',
+      resultsNotFound: /*[[#{dictionary.results.notFound}]]*/ 'No results found',
+      resultsFound: /*[[#{dictionary.results.found}]]*/ 'Found {0} results',
+      resultsError: /*[[#{dictionary.results.error}]]*/ 'Error occurred while searching',
+      resultsErrorConnection: /*[[#{dictionary.results.error.connection}]]*/ 'Connection error',
+      wordNoMeaning: /*[[#{dictionary.word.noMeaning}]]*/ 'No meaning available',
+      wordCommon: /*[[#{dictionary.word.common}]]*/ 'Common',
+      wordShowDetails: /*[[#{dictionary.word.showDetails}]]*/ 'Show Details',
+      wordHideDetails: /*[[#{dictionary.word.hideDetails}]]*/ 'Hide Details',
+      wordVietnamese: /*[[#{dictionary.word.vietnamese}]]*/ 'Vietnamese:',
+      wordNoVietnameseTranslation: /*[[#{dictionary.word.noVietnameseTranslation}]]*/ 'No Vietnamese translation available',
+      wordLoadingDetails: /*[[#{dictionary.word.loadingDetails}]]*/ 'Loading details...',
+      wordLoadDetailsError: /*[[#{dictionary.word.loadDetailsError}]]*/ 'Unable to load details.',
+      kanjiDrawStrokeCount: /*[[#{dictionary.kanji.draw.strokeCount}]]*/ 'Strokes drawn: {0}',
+      kanjiDrawPlaceholder: /*[[#{dictionary.kanji.draw.placeholder}]]*/ 'Draw a character then click "Find Kanji"',
+      kanjiInfoTitle: /*[[#{dictionary.kanji.info.title}]]*/ 'Kanji Information:',
+      kanjiInfoOnyomi: /*[[#{dictionary.kanji.info.onyomi}]]*/ 'On:',
+      kanjiInfoKunyomi: /*[[#{dictionary.kanji.info.kunyomi}]]*/ 'Kun:',
+      kanjiInfoMeaning: /*[[#{dictionary.kanji.info.meaning}]]*/ 'Meaning:',
+      kanjiDrawDrawFirst: /*[[#{dictionary.kanji.draw.drawFirst}]]*/ 'Please draw at least one stroke before searching.',
+      kanjiDrawSending: /*[[#{dictionary.kanji.draw.sending}]]*/ 'Sending data...',
+      kanjiDrawSuccess: /*[[#{dictionary.kanji.draw.success}]]*/ 'Received {0} suggestions',
+      kanjiDrawNoMatch: /*[[#{dictionary.kanji.draw.noMatch}]]*/ 'No matching kanji found. Try drawing again with clearer strokes.',
+      kanjiDrawRecognitionError: /*[[#{dictionary.kanji.draw.recognitionError}]]*/ 'Unable to recognize, please try again later.',
+      premiumErrorRequired: /*[[#{dictionary.premium.error.required}]]*/ 'Premium required for Kanji Drawing feature. Please upgrade to premium to use this feature.',
+      premiumErrorLoginRequired: /*[[#{dictionary.premium.error.loginRequired}]]*/ 'Please log in and upgrade to premium to use Kanji Drawing feature.'
+    };
+    /*]]>*/
+  </script>
+  
+  <script th:src="@{/js/dictionary-search.js}"></script>
+
+</body>
+</html>
+

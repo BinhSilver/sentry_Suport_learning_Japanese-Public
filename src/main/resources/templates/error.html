@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="#{error.title}">Error</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: #f3f4f6;
+        }
+        .error-container {
+            max-width: 600px;
+            padding: 2rem;
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #dc2626;
+            font-size: 2rem;
+            margin: 0 0 1rem 0;
+        }
+        .error-message {
+            color: #374151;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #fee2e2;
+            border-radius: 0.375rem;
+            text-align: left;
+        }
+        .btn {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: #3b82f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 0.375rem;
+            font-weight: 500;
+        }
+        .btn:hover {
+            background: #2563eb;
+        }
+    </style>
+</head>
+<body>
+<div class="error-container">
+    <h1 th:text="#{error.heading}">⚠️ Error Occurred</h1>
+    <p th:text="#{error.message}">Sorry, something went wrong while processing your request.</p>
+
+    <div class="error-message" th:if="${error}">
+        <strong th:text="#{error.details}">Details:</strong><br/>
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="error-message" th:if="${message}">
+        <span th:text="${message}"></span>
+    </div>
+
+    <a href="/" class="btn" th:text="#{error.backHome}">← Back to Home</a>
+    <a th:href="@{/teacher/dashboard}" class="btn" th:text="#{error.dashboard}">Dashboard</a>
+</div>
+</body>
+</html>

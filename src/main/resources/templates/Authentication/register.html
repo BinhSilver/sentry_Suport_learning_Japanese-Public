@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="#{signup.pageTitle}">Đăng Ký - Sentry</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <link rel="stylesheet" th:href="@{/css/yeti.css}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link th:href="@{/css/common.css}" rel="stylesheet" />
+    <link th:href="@{/css/index.css}" rel="stylesheet" />
+    <!-- GSAP cho yeti animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+<div class="container active">
+    <div class="toggle-box">
+        <div class="toggle-panel toggle-left">
+            <h1 th:text="#{signup.welcome}">Xin chào!</h1>
+            <p th:text="#{signup.noAccount}">Chưa có tài khoản?</p>
+            <a th:href="@{/signup}" class="btn register-btn" th:text="#{signup.submitBtn}">Đăng ký</a>
+        </div>
+        <div class="toggle-panel toggle-right">
+            <div th:insert="~{Yeti/yeti :: yeti-fragment}"></div>
+            <p th:text="#{signup.hasAccount}">Đã có tài khoản?</p>
+            <a th:href="@{/login}" class="btn login-btn" th:text="#{signup.loginBtn}">Đăng nhập</a>
+        </div>
+    </div>
+
+    <!-- Form Đăng ký -->
+    <div class="form-box register">
+        <form id="registerForm">
+            <h1 th:text="#{signup.title}">Đăng ký</h1>
+            <!-- Full Name -->
+            <div class="input-box">
+                <input type="text" id="fullName" name="fullName" th:placeholder="#{signup.fullNamePlaceholder}" required>
+            </div>
+            <!-- Email -->
+            <div class="input-box">
+                <input type="email" id="email" name="email" th:placeholder="#{signup.emailPlaceholder}" autocomplete="email" required>
+            </div>
+            <!-- Password -->
+            <div class="input-box">
+                <input type="password" id="password" name="password" th:placeholder="#{signup.passwordPlaceholder}" autocomplete="new-password" required minlength="8">
+                <i class='bx bxs-lock-alt'></i>
+            </div>
+            <!-- Confirm Password -->
+            <div class="input-box">
+                <input type="password" id="confirmPassword" name="confirmPassword" th:placeholder="#{signup.confirmPasswordPlaceholder}" autocomplete="new-password" required>
+                <i class='bx bxs-lock-alt'></i>
+            </div>
+            <!-- Show Password Checkbox -->
+            <div class="show-password-checkbox">
+                <label for="showPassword">
+                    <input type="checkbox" id="showPassword" name="showPassword" data-password-checkbox data-targets="password,confirmPassword">
+                    <span>Hiển thị mật khẩu</span>
+                </label>
+            </div>
+            <!-- Gender -->
+            <div class="input-box">
+                <label for="gender" style="color: #e94f64; font-size: 14px; margin-bottom: 5px; display: block;" th:text="#{signup.genderLabel}">Giới tính: <span style="color: #e94f64;">*</span></label>
+                <div class="custom-select-box">
+                    <select id="gender" name="gender" required>
+                        <option value="" th:text="#{signup.selectGender}">Chọn giới tính</option>
+                        <option value="Nam" th:text="#{signup.male}">Nam</option>
+                        <option value="Nữ" th:text="#{signup.female}">Nữ</option>
+                        <option value="Khác" th:text="#{signup.other}">Khác</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Role Selection -->
+            <div class="input-box">
+                <label for="role" style="color: #e94f64; font-size: 14px; margin-bottom: 5px; display: block;" th:text="#{signup.roleLabel}">Bạn là:</label>
+                <div class="custom-select-box">
+                    <select id="role" name="role" required>
+                        <option value="" th:text="#{signup.selectRole}">-- Chọn vai trò --</option>
+                        <option value="student" th:text="#{signup.student}">Học sinh</option>
+                        <option value="teacher" th:text="#{signup.teacher}">Giáo viên</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Certificate Upload (Only for Teachers) -->
+            <div class="input-box" id="certificateBox" style="display: none;">
+                <label for="certificate" style="color: #e94f64; font-size: 14px; margin-bottom: 8px; display: block; font-weight: 500;">
+                    <i class='bx bxs-certification'></i> <span th:text="#{signup.certificateLabel}">Chứng chỉ giảng dạy:</span> <span style="color: #e94f64;">*</span>
+                </label>
+                <div class="file-upload-wrapper">
+                    <input type="file" name="certificate" id="certificate" accept=".pdf" class="file-input">
+                    <label for="certificate" class="file-input-label" id="fileInputLabel">
+                        <i class='bx bx-cloud-upload'></i>
+                        <span class="file-input-text" th:text="#{signup.chooseFile}">Chọn file PDF</span>
+                    </label>
+                    <div id="certificateFileName" class="file-name-display">
+                        <i class='bx bx-file'></i>
+                        <span class="file-name-text"></span>
+                        <button type="button" class="file-remove-btn" onclick="clearCertificateFile()" aria-label="Xóa file">
+                            <i class='bx bx-x'></i>
+                        </button>
+                    </div>
+                </div>
+                <small class="file-upload-hint">
+                    <i class='bx bx-info-circle'></i> 
+                    <span th:text="#{signup.certificateRequirement}">Yêu cầu: File PDF, tối đa 10MB, chứng chỉ phải còn hiệu lực</span>
+                </small>
+            </div>
+            <!-- Japanese Level (Optional) -->
+            <div class="input-box">
+                <label for="japaneseLevel" style="color: #e94f64; font-size: 14px; margin-bottom: 5px; display: block;" th:text="#{signup.japaneseLevelLabel}">Trình độ tiếng Nhật (tùy chọn):</label>
+                <div class="custom-select-box">
+                    <select id="japaneseLevel" name="japaneseLevel">
+                        <option value="" th:text="#{signup.selectLevel}">Chọn trình độ</option>
+                        <option value="N5" th:text="#{signup.n5Basic}">N5 - Sơ cấp</option>
+                        <option value="N4" th:text="#{signup.n4PreIntermediate}">N4 - Tiền trung cấp</option>
+                        <option value="N3" th:text="#{signup.n3Intermediate}">N3 - Trung cấp</option>
+                        <option value="N2" th:text="#{signup.n2UpperIntermediate}">N2 - Trung cao cấp</option>
+                        <option value="N1" th:text="#{signup.n1Advanced}">N1 - Cao cấp</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Phone Number (Optional) -->
+            <div class="input-box">
+                <input type="tel" id="phoneNumber" name="phoneNumber" th:placeholder="#{signup.phonePlaceholder}">
+            </div>
+
+            <button type="submit" class="btn" th:text="#{signup.submitBtn}">Đăng ký</button>
+
+            <!-- Hiển thị message -->
+            <div id="message" style="margin-top: 15px;"></div>
+
+            <p style="font-size: 14px; margin-top: 15px;" th:text="#{signup.orRegisterWith}">hoặc đăng ký với ứng dụng khác</p>
+            <div class="social-icons">
+                <a th:href="@{/login-google}"><i class='bx bxl-google'></i></a>
+                <a href="#"><i class='bx bxl-facebook'></i></a>
+                <a href="#"><i class='bx bxl-github'></i></a>
+                <a href="#"><i class='bx bxl-linkedin'></i></a>
+            </div>
+        </form>
+        <!-- Form OTP Verification -->
+        <form id="otpForm" style="display: none;">
+            <h1 th:text="#{signup.verifyEmail}">Xác minh Email</h1>
+            <p style="font-size: 14px; margin-bottom: 20px; color: #666;" th:text="#{signup.enterOtpMessage}">
+                Vui lòng nhập mã OTP để xác thực Email: <strong id="otpEmailDisplay"></strong>
+            </p>
+            <div class="input-box">
+                <input type="text" id="otpCode" name="otpCode" th:placeholder="#{signup.otpPlaceholder}" maxlength="6" required>
+            </div>
+
+            <button type="submit" class="btn" id="verifyBtn" th:text="#{signup.verify}">Xác thực</button>
+
+            <div id="otpMessage" style="margin-top: 15px;"></div>
+
+            <button type="button" id="resendOtpBtn" class="btn" style="margin-top: 10px; background: transparent; border: 2px solid #e94f64; color: #e94f64;" th:text="#{signup.resendOtp}">
+                Gửi lại mã OTP
+            </button>
+
+            <div id="countdownTimer" style="margin-top: 10px; color: #666; font-size: 13px;"></div>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/yeti-login.js}"></script>
+<script th:src="@{/js/password-toggle.js}"></script>
+<script th:src="@{/js/register.js}"></script>
+<script>
+    // Function to clear certificate file
+    function clearCertificateFile() {
+        const certificateInput = document.getElementById('certificate');
+        const fileNameDisplay = document.getElementById('certificateFileName');
+        const fileInputLabel = document.getElementById('fileInputLabel');
+        
+        if (certificateInput) {
+            certificateInput.value = '';
+        }
+        if (fileNameDisplay) {
+            fileNameDisplay.style.display = 'none';
+        }
+        if (fileInputLabel) {
+            fileInputLabel.style.display = 'flex';
+        }
+    }
+</script>
+<!-- Animation và logic đã được xử lý trong register.js -->
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="#{course.browse.title}">Browse Courses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <link th:href="@{/css/course/browse.css}" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <main>
+    <h1 class="text-2xl font-bold mb-6" th:text="#{course.browse.header}">Browse Courses</h1>
+
+    <!-- Sort Controls -->
+    <div class="sort-controls mb-6">
+      <form method="get" action="/courses/browse" class="sort-form">
+        <div class="sort-group">
+          <label for="sort" th:text="#{course.browse.sortBy}">Sort by:</label>
+          <select name="sort" id="sort" onchange="this.form.submit()">
+            <option value="newest" th:selected="${currentSort == 'newest'}" th:text="#{course.browse.sort.newest}">Newest</option>
+            <option value="bayesian" th:selected="${currentSort == 'bayesian'}" th:text="#{course.browse.sort.bayesian}">Bayesian Rating</option>
+            <option value="rating" th:selected="${currentSort == 'rating'}" th:text="#{course.browse.sort.rating}">Highest Rating</option>
+            <option value="students" th:selected="${currentSort == 'students'}" th:text="#{course.browse.sort.students}">Most Students</option>
+          </select>
+        </div>
+
+        <div class="sort-group">
+          <label for="asc" th:text="#{course.browse.order}">Order:</label>
+          <select name="asc" id="asc" onchange="this.form.submit()">
+            <option value="false" th:selected="${!currentAsc}" th:text="#{course.browse.order.descending}">Descending</option>
+            <option value="true" th:selected="${currentAsc}" th:text="#{course.browse.order.ascending}">Ascending</option>
+          </select>
+        </div>
+      </form>
+    </div>
+
+    <div class="browse-grid">
+      <div th:each="c : ${courses}" class="course-card">
+        <div class="course-card-image">
+          <img th:if="${c.imageUrl}" th:src="${c.imageUrl}" alt="cover" class="w-full h-full object-cover" />
+        </div>
+        <div class="course-card-content">
+          <div class="course-card-title" th:text="${c.title}"></div>
+          <div class="course-card-description" th:text="${#strings.abbreviate(c.description, 120)}"></div>
+
+          <!-- Course Stats -->
+          <div class="course-card-stats">
+            <div class="stat-item">
+              <span class="stat-icon">⭐</span>
+              <span class="stat-value" th:text="${c.averageRating != null ? #numbers.formatDecimal(c.averageRating, 1, 1) : 'N/A'}"></span>
+              <span class="stat-label" th:text="#{course.browse.rating}">Rating</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-icon">👥</span>
+              <span class="stat-value" th:text="${c.enrollmentCount != null ? c.enrollmentCount : 0}"></span>
+              <span class="stat-label" th:text="#{course.browse.students}">Students</span>
+            </div>
+          </div>
+
+          <div class="course-card-action">
+            <a class="btn btn-primary" th:href="@{'/courses/detail/' + ${c.courseID}}" th:text="#{course.browse.view}">View</a>
+          </div>
+        </div>
+      </div>
+      <div th:if="${#lists.isEmpty(courses)}" class="text-sm text-slate-400" th:text="#{course.browse.noCourses}">No courses available.</div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <script th:src="@{/js/nav.js}"></script>
+
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="#{flashcard.create.pageTitle}">Tạo Flashcard - Sentry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link th:href="@{/css/common.css}" rel="stylesheet" />
+  <link th:href="@{/css/flashcard.css}" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div th:replace="~{Home/nav :: nav}"></div>
+
+  <main>
+    <div class="flashcard-form-container">
+      <div class="form-header">
+        <div>
+          <h1 class="text-2xl font-bold mb-2" th:text="#{flashcard.create.title}">Tạo Flashcard Mới</h1>
+          <p class="text-slate-400 text-sm" th:text="#{flashcard.create.subtitle}">Tạo bộ flashcard của riêng bạn để học hiệu quả hơn</p>
+        </div>
+        <div class="form-header-actions">
+          <button type="submit" form="flashcardForm" class="btn btn-primary" id="submitBtnTop">
+            <span class="btn-text" th:text="#{flashcard.create.createBtn}">Tạo flashcard</span>
+            <span class="btn-loading" style="display: none;">
+              <span class="spinner"></span>
+              <span th:text="#{flashcard.create.creating}">Đang tạo...</span>
+            </span>
+          </button>
+          <a th:href="@{/flashcards}" class="btn btn-secondary btn-sm">
+            <span th:text="#{flashcard.create.back}">← Quay lại</span>
+          </a>
+        </div>
+      </div>
+      
+      <form id="flashcardForm" class="flashcard-form">
+        <div class="form-section">
+          <h3 class="form-section-title" th:text="#{flashcard.create.basicInfo}">Thông tin cơ bản</h3>
+          
+          <div class="form-group">
+            <label for="title">
+              <span th:text="#{flashcard.create.titleLabel}">Tiêu đề *</span>
+              <span class="form-hint" th:text="#{flashcard.create.titleHint}">Tên của bộ flashcard (tối đa 100 ký tự)</span>
+            </label>
+            <input type="text" id="title" name="title" required maxlength="100" 
+                   class="form-input" th:placeholder="#{flashcard.create.titlePlaceholder}" />
+            <div class="char-count">
+              <span id="titleCharCount">0</span>/100
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">
+              <span th:text="#{flashcard.create.descriptionLabel}">Mô tả</span>
+              <span class="form-hint" th:text="#{flashcard.create.descriptionHint}">Mô tả ngắn về nội dung flashcard (tùy chọn)</span>
+            </label>
+            <textarea id="description" name="description" maxlength="500" 
+                      class="form-textarea" rows="3" 
+                      th:placeholder="#{flashcard.create.descriptionPlaceholder}"></textarea>
+            <div class="char-count">
+              <span id="descriptionCharCount">0</span>/500
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="isPublic" name="isPublic" />
+              <span class="checkbox-custom"></span>
+              <span class="checkbox-text">
+                <strong th:text="#{flashcard.create.publicLabel}">Công khai</strong>
+                <span class="form-hint" th:text="#{flashcard.create.publicHint}">Cho phép mọi người xem và học flashcard này</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="form-section-title" th:text="#{flashcard.create.coverImage}">Ảnh bìa</h3>
+          
+          <div class="form-group">
+            <label for="coverImageFile">
+              <span th:text="#{flashcard.create.uploadImage}">Tải ảnh lên</span>
+              <span class="form-hint" th:text="#{flashcard.create.uploadHint}">Chọn ảnh từ máy tính của bạn</span>
+            </label>
+            <div class="file-upload-area" id="coverImageUploadArea">
+              <input type="file" id="coverImageFile" name="coverImageFile" 
+                     accept="image/*" class="file-input" />
+              <div class="file-upload-content">
+                <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <p class="upload-text" th:text="#{flashcard.create.uploadText}">Click để chọn ảnh hoặc kéo thả vào đây</p>
+                <p class="upload-hint" th:text="#{flashcard.create.uploadFormat}">JPG, PNG (tối đa 5MB)</p>
+              </div>
+              <div class="file-preview" id="coverImagePreview" style="display: none;">
+                <img id="coverImagePreviewImg" src="" alt="Preview" />
+                <button type="button" class="remove-preview-btn" id="removeCoverImage">×</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="form-section">
+          <div class="section-header">
+            <h3 class="form-section-title" th:text="#{flashcard.create.flashcardCards}">Thẻ Flashcard</h3>
+            <span class="items-count" id="itemsCount" th:text="'0 ' + #{flashcard.create.itemsCount}">0 thẻ</span>
+          </div>
+          
+          <div id="itemsContainer" class="items-container">
+            <!-- Items will be added here dynamically -->
+          </div>
+          
+          <!-- Add Card Actions -->
+          <div class="add-card-actions">
+            <button type="button" id="importBtn" class="add-card-action-btn import-action">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span th:text="#{flashcard.create.import}">Nhập</span>
+            </button>
+            <button type="button" id="addItemBtnText" class="add-card-action-btn add-text-action">
+              <span th:text="#{flashcard.create.addNewCard}">Thêm thẻ mới</span>
+            </button>
+          </div>
+          
+          <div class="form-hint-box">
+            <svg class="hint-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <div>
+              <strong th:text="#{flashcard.create.tip} + ':'">Mẹo:</strong> <span th:text="#{flashcard.create.tipContent}">Thêm ít nhất 5-10 thẻ để có trải nghiệm học tốt nhất. Bạn có thể thêm ảnh cho mỗi thẻ để dễ nhớ hơn.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+            <span class="btn-text" th:text="#{flashcard.create.createBtn}">Tạo flashcard</span>
+            <span class="btn-loading" style="display: none;">
+              <span class="spinner"></span>
+              <span th:text="#{flashcard.create.creating}">Đang tạo...</span>
+            </span>
+          </button>
+          <a th:href="@{/flashcards}" class="btn btn-secondary btn-lg" th:text="#{flashcard.create.cancel}">Hủy</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Import Data Modal -->
+  <div id="importModal" class="import-modal">
+    <div class="import-modal-content">
+      <div class="import-modal-header">
+        <h2 class="import-modal-title" th:text="#{flashcard.create.importModal.title}">Nhập dữ liệu. Chép và dán dữ liệu ở đây (từ Word, Excel, Google Docs, v.v.)</h2>
+        <button type="button" class="import-modal-close" id="closeImportModal">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="import-modal-body">
+        <div class="import-textarea-container">
+          <textarea id="importDataTextarea" class="import-textarea" 
+                    placeholder="Từ 1 Định nghĩa 1&#10;Từ 2 Định nghĩa 2&#10;Từ 3 Định nghĩa 3"></textarea>
+        </div>
+        
+        <div class="import-options">
+          <div class="import-option-group">
+            <h3 class="import-option-title" th:text="#{flashcard.create.importModal.betweenTerm}">Giữa thuật ngữ và định nghĩa</h3>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="termDelimiter" value="tab" checked />
+                <span class="radio-custom"></span>
+                <span th:text="#{flashcard.create.importModal.tab}">Tab</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="termDelimiter" value="comma" />
+                <span class="radio-custom"></span>
+                <span th:text="#{flashcard.create.importModal.comma}">Phẩy</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="termDelimiter" value="custom" />
+                <span class="radio-custom"></span>
+                <span th:text="#{flashcard.create.importModal.custom}">Tùy chỉnh</span>
+              </label>
+              <input type="text" id="termDelimiterCustom" class="custom-delimiter-input" 
+                     th:placeholder="#{flashcard.create.importModal.customPlaceholder}" style="display: none;" />
+            </div>
+          </div>
+          
+          <div class="import-option-group">
+            <h3 class="import-option-title" th:text="#{flashcard.create.importModal.betweenCards}">Giữa các thẻ</h3>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="cardDelimiter" value="newline" checked />
+                <span class="radio-custom"></span>
+                <span th:text="#{flashcard.create.importModal.newline}">Dòng mới</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="cardDelimiter" value="semicolon" />
+                <span class="radio-custom"></span>
+                <span th:text="#{flashcard.create.importModal.semicolon}">Chấm phẩy</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="cardDelimiter" value="custom" />
+                <span class="radio-custom"></span>
+                <span th:text="#{flashcard.create.importModal.custom}">Tùy chỉnh</span>
+              </label>
+              <input type="text" id="cardDelimiterCustom" class="custom-delimiter-input" 
+                     th:placeholder="#{flashcard.create.importModal.customPlaceholder}" style="display: none;" />
+            </div>
+          </div>
+        </div>
+        
+        <div class="import-preview">
+          <h3 class="import-preview-title"><span th:text="#{flashcard.create.importModal.preview}">Xem trước</span> <span id="previewCount">0</span> <span th:text="#{flashcard.create.itemsCount}">thẻ</span></h3>
+          <div id="importPreviewContent" class="import-preview-content">
+            <p class="import-preview-empty" th:text="#{flashcard.create.importModal.previewEmpty}">Không có nội dung để xem trước</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="import-modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelImportBtn" th:text="#{flashcard.create.importModal.cancel}">Hủy</button>
+        <button type="button" class="btn btn-primary" id="applyImportBtn" th:text="#{flashcard.create.importModal.apply}">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div th:replace="~{Home/footer :: footer}"></div>
+
+  <script th:src="@{/js/nav.js}"></script>
+  <script th:src="@{/js/flashcard.js}"></script>
+</body>
+</html>
+
